@@ -1,0 +1,2746 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2E6F40" />
+  <title>Familiaren Menu Osasungarria · Planificador Familiar</title>
+
+  <!-- Inline PWA Manifest for GitHub Pages -->
+  <link
+    id="pwa-manifest-link"
+    rel="manifest"
+    href="data:application/manifest+json,%7B%22name%22%3A%22Familiaren%20Menu%20Osasungarria%22%2C%22short_name%22%3A%22MenuOsasuna%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F8F7F2%22%2C%22theme_color%22%3A%22%232E6F40%22%7D"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+          },
+          colors: {
+            forest: {
+              50: '#EEF6F0',
+              100: '#D6EAD9',
+              600: '#2E6F40',
+              700: '#235732',
+              800: '#1B4327',
+              900: '#13311D'
+            },
+            cream: {
+              50: '#FCFBF8',
+              100: '#F8F7F2',
+              200: '#EFECE3'
+            },
+            terracotta: {
+              50: '#FDF2EE',
+              100: '#F9E0D7',
+              700: '#B84A27',
+              800: '#93381B'
+            },
+            amberwarm: {
+              50: '#FEF9EC',
+              100: '#FCEFC7',
+              700: '#B4690E',
+              800: '#8F520A'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: #F8F7F2;
+      color: #1A241E;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF !important;
+        color: #111827 !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      body.pdf-landscape {
+        @page {
+          size: A4 landscape;
+          margin: 10mm;
+        }
+      }
+      .print-sheet {
+        box-shadow: none !important;
+        border: 1px solid #D1D5DB !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-cream-100 text-slate-900">
+
+  <!-- Top Header & Bilingual Switcher -->
+  <header class="bg-white border-b border-stone-200 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-forest-600 text-white flex items-center justify-center text-lg font-extrabold shrink-0 shadow-sm">
+          🌿
+        </div>
+        <div class="min-w-0">
+          <h1 id="app-title" class="text-base sm:text-xl font-extrabold text-slate-900 truncate">
+            Familiaren Menu Osasungarria / Planificador Familiar
+          </h1>
+          <p id="app-subtitle" class="text-xs text-slate-600 truncate">
+            5 comidas al día · Base fija: Crecimiento · Colesterol · Menopausia · Antiinflamatorio &amp; Microbiota · TM31
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="inline-flex rounded-xl bg-cream-100 p-1 border border-stone-200" role="group" aria-label="Language selector">
+          <button type="button" id="lang-es" onclick="setLanguage('es')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap">
+            ES
+          </button>
+          <button type="button" id="lang-eu" onclick="setLanguage('eu')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap">
+            EU
+          </button>
+        </div>
+
+        <button
+          type="button"
+          id="btn-approve-menu"
+          onclick="toggleMenuApproval()"
+          class="px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 shadow-sm whitespace-nowrap"
+        ></button>
+
+        <button
+          type="button"
+          id="btn-quick-pdf"
+          onclick="openPdfSection()"
+          class="px-3 py-2 rounded-xl text-xs font-bold bg-cream-100 hover:bg-stone-200 text-slate-800 border border-stone-300 transition whitespace-nowrap"
+        >
+          📄 PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Primary Navigation Tabs -->
+    <nav class="max-w-7xl mx-auto px-3 sm:px-6 pb-3 flex items-center gap-2 overflow-x-auto" aria-label="Main sections">
+      <button type="button" data-tab="planner" onclick="switchTab('planner')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition shrink-0"></button>
+      <button type="button" data-tab="recipes" onclick="switchTab('recipes')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition shrink-0"></button>
+      <button type="button" data-tab="batch" onclick="switchTab('batch')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition shrink-0"></button>
+      <button type="button" data-tab="fridge" onclick="switchTab('fridge')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition shrink-0"></button>
+      <button type="button" data-tab="shopping" onclick="switchTab('shopping')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition shrink-0"></button>
+      <button type="button" data-tab="settings" onclick="switchTab('settings')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition shrink-0"></button>
+    </nav>
+  </header>
+
+  <!-- Non-blocking Status / Notification Banner -->
+  <div id="status-banner" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3 no-print" role="status" aria-live="polite">
+    <div id="status-banner-inner" class="rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 border shadow-sm">
+      <span id="status-banner-text"></span>
+      <button type="button" onclick="hideBanner()" class="text-xs font-extrabold opacity-75 hover:opacity-100 px-2 py-1">✕</button>
+    </div>
+  </div>
+
+  <!-- Main Application Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-6">
+
+    <!-- TAB 1: WEEKLY PLANNER (5 MEALS + SPORT DAY + COMPACT OVERVIEW) -->
+    <section id="section-planner" class="tab-section space-y-6">
+      <div class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex-1 min-w-0">
+            <label id="week-title-label" for="week-title-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1"></label>
+            <input
+              id="week-title-input"
+              type="text"
+              oninput="updateWeekTitle(this.value)"
+              class="w-full px-3.5 py-2 rounded-xl border border-stone-300 bg-cream-50 text-sm sm:text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-forest-600"
+            />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="fixed-baseline-chip" class="px-3 py-2 rounded-xl text-xs font-bold bg-forest-50 text-forest-800 border border-forest-200"></span>
+            <button type="button" id="btn-save-favorite" onclick="saveCurrentWeekAsFavorite()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-cream-100 hover:bg-stone-200 text-slate-800 border border-stone-300 transition"></button>
+            <button type="button" id="btn-auto-balance" onclick="autoFillBalancedWeek()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-forest-600 hover:bg-forest-700 text-white shadow-sm transition"></button>
+          </div>
+        </div>
+
+        <!-- Day Selector Pills -->
+        <div>
+          <p id="day-selector-hint" class="text-xs font-semibold text-slate-500 mb-2"></p>
+          <div id="day-pills" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Active Day Editor Card (5 Meals + Sport Day) -->
+      <div id="active-day-card" class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-6 shadow-sm space-y-5"></div>
+
+      <!-- Compact Weekly Grid (All 5 Meals per Day) -->
+      <div class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="week-overview-title" class="text-base sm:text-lg font-extrabold text-slate-900"></h2>
+          <span id="week-overview-subtitle" class="text-xs text-slate-500"></span>
+        </div>
+        <div id="week-overview-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: RECIPES & IMPORT -->
+    <section id="section-recipes" class="tab-section hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex-1 flex flex-col sm:flex-row gap-2.5">
+          <input
+            id="recipe-search-input"
+            type="text"
+            oninput="renderRecipesSection()"
+            class="flex-1 px-3.5 py-2 rounded-xl border border-stone-300 bg-cream-50 text-sm focus:outline-none focus:ring-2 focus:ring-forest-600"
+          />
+          <select
+            id="recipe-slot-filter"
+            onchange="renderRecipesSection()"
+            class="px-3.5 py-2 rounded-xl border border-stone-300 bg-cream-50 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-forest-600"
+          ></select>
+        </div>
+
+        <button
+          type="button"
+          id="btn-toggle-import-panel"
+          onclick="toggleImportPanel()"
+          class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-forest-600 hover:bg-forest-700 text-white shadow-sm transition whitespace-nowrap"
+        ></button>
+      </div>
+
+      <!-- Collapsible Import / Create Panel -->
+      <div id="recipe-import-panel" class="hidden bg-white rounded-2xl border-2 border-forest-600/30 p-4 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 id="import-panel-title" class="text-base sm:text-lg font-extrabold text-slate-900"></h2>
+            <p id="import-panel-desc" class="text-xs sm:text-sm text-slate-600 mt-0.5"></p>
+          </div>
+
+          <div class="inline-flex rounded-xl bg-cream-100 p-1 border border-stone-200">
+            <button type="button" id="mode-btn-photo" onclick="setImportMode('photo')" class="import-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition"></button>
+            <button type="button" id="mode-btn-text" onclick="setImportMode('text')" class="import-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition"></button>
+            <button type="button" id="mode-btn-manual" onclick="setImportMode('manual')" class="import-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition"></button>
+          </div>
+        </div>
+
+        <!-- Optional AI API Key -->
+        <div class="bg-cream-50 rounded-xl p-3.5 border border-stone-200">
+          <label id="label-ai-key" for="ai-api-key-input" class="block text-xs font-bold text-slate-700 mb-1"></label>
+          <input
+            id="ai-api-key-input"
+            type="password"
+            oninput="updateAiApiKey(this.value)"
+            placeholder="AIza..."
+            class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-forest-600"
+          />
+          <p id="ai-key-hint" class="text-[11px] text-slate-500 mt-1"></p>
+        </div>
+
+        <!-- Mode A: Photo -->
+        <div id="import-mode-photo" class="space-y-3">
+          <label id="label-photo-file" for="recipe-photo-input" class="block text-xs font-bold text-slate-700"></label>
+          <input
+            id="recipe-photo-input"
+            type="file"
+            accept="image/*"
+            onchange="handlePhotoSelected(event)"
+            class="block w-full text-xs sm:text-sm text-slate-700 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-forest-50 file:text-forest-800 hover:file:bg-forest-100"
+          />
+          <p id="photo-preview-name" class="text-xs font-semibold text-forest-800"></p>
+        </div>
+
+        <!-- Mode B: URL / Text -->
+        <div id="import-mode-text" class="hidden space-y-2">
+          <label id="label-url-text" for="recipe-url-text-input" class="block text-xs font-bold text-slate-700"></label>
+          <textarea
+            id="recipe-url-text-input"
+            rows="3"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-cream-50 text-sm focus:outline-none focus:ring-2 focus:ring-forest-600"
+          ></textarea>
+        </div>
+
+        <!-- Mode C: Manual -->
+        <div id="import-mode-manual" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label id="label-manual-es" for="manual-name-es" class="block text-xs font-bold text-slate-700 mb-1"></label>
+            <input id="manual-name-es" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-cream-50 text-sm" />
+          </div>
+          <div>
+            <label id="label-manual-eu" for="manual-name-eu" class="block text-xs font-bold text-slate-700 mb-1"></label>
+            <input id="manual-name-eu" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-cream-50 text-sm" />
+          </div>
+          <div>
+            <label id="label-manual-slot" for="manual-slot-select" class="block text-xs font-bold text-slate-700 mb-1"></label>
+            <select id="manual-slot-select" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-cream-50 text-sm font-semibold"></select>
+          </div>
+          <div>
+            <label id="label-manual-tm31" for="manual-tm31-input" class="block text-xs font-bold text-slate-700 mb-1"></label>
+            <input id="manual-tm31-input" type="text" placeholder="20 min · 100°C · Giro izk. · Vel. 1" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-cream-50 text-sm" />
+          </div>
+          <div class="md:col-span-2">
+            <label id="label-manual-ing" for="manual-ing-input" class="block text-xs font-bold text-slate-700 mb-1"></label>
+            <input id="manual-ing-input" type="text" placeholder="calabaza, garbanzos, cúrcuma, jengibre, aove" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-cream-50 text-sm" />
+          </div>
+          <div class="md:col-span-2">
+            <label id="label-manual-desc" for="manual-desc-input" class="block text-xs font-bold text-slate-700 mb-1"></label>
+            <textarea id="manual-desc-input" rows="2" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-cream-50 text-sm"></textarea>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-stone-100">
+          <button type="button" id="btn-cancel-import" onclick="toggleImportPanel(false)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-stone-100 hover:bg-stone-200 text-slate-700 transition"></button>
+          <button type="button" id="btn-submit-import" onclick="processRecipeImport()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-forest-600 hover:bg-forest-700 text-white shadow-sm transition"></button>
+        </div>
+      </div>
+
+      <!-- Recipes Grid -->
+      <div id="recipes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- TAB 3: BATCH COOKING TM31 -->
+    <section id="section-batch" class="tab-section hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 id="batch-title" class="text-lg sm:text-xl font-extrabold text-slate-900"></h2>
+            <p id="batch-desc" class="text-xs sm:text-sm text-slate-600 mt-1"></p>
+          </div>
+          <span id="batch-sport-summary-badge" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-terracotta-50 text-terracotta-800 border border-terracotta-200"></span>
+        </div>
+
+        <div id="batch-steps-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: FRIDGE FINDER & WEEKLY TRAFFIC LIGHT -->
+    <section id="section-fridge" class="tab-section hidden space-y-6">
+      <!-- Weekly Traffic Light -->
+      <div class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 id="traffic-title" class="text-lg sm:text-xl font-extrabold text-slate-900"></h2>
+            <p id="traffic-subtitle" class="text-xs sm:text-sm text-slate-600 mt-0.5"></p>
+          </div>
+          <span id="traffic-overall-badge" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold border"></span>
+        </div>
+
+        <div id="traffic-metrics-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+
+      <!-- Fridge Ingredient Matcher -->
+      <div class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-6 shadow-sm space-y-4">
+        <div>
+          <h2 id="fridge-title" class="text-lg sm:text-xl font-extrabold text-slate-900"></h2>
+          <p id="fridge-desc" class="text-xs sm:text-sm text-slate-600 mt-0.5"></p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input
+            id="fridge-custom-input"
+            type="text"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomFridgeIngredient();}"
+            class="flex-1 px-3.5 py-2 rounded-xl border border-stone-300 bg-cream-50 text-sm focus:outline-none focus:ring-2 focus:ring-forest-600"
+          />
+          <button
+            type="button"
+            id="btn-add-fridge"
+            onclick="addCustomFridgeIngredient()"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-forest-600 hover:bg-forest-700 text-white transition"
+          ></button>
+        </div>
+
+        <div class="space-y-2">
+          <p id="fridge-quick-chips-label" class="text-xs font-bold uppercase tracking-wider text-slate-500"></p>
+          <div id="fridge-quick-chips" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="pt-2 border-t border-stone-100 space-y-3">
+          <h3 id="fridge-matches-heading" class="text-sm sm:text-base font-extrabold text-slate-900"></h3>
+          <div id="fridge-matches-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: SHOPPING LIST (5 MEALS + FIXED PANTRY STAPLES) -->
+    <section id="section-shopping" class="tab-section hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 id="shopping-title" class="text-lg sm:text-xl font-extrabold text-slate-900"></h2>
+            <p id="shopping-desc" class="text-xs sm:text-sm text-slate-600 mt-0.5"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-approve-shopping" onclick="toggleMenuApproval()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition whitespace-nowrap"></button>
+            <button type="button" id="btn-clear-checked" onclick="clearCheckedShoppingItems()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-cream-100 hover:bg-stone-200 text-slate-800 border border-stone-300 transition whitespace-nowrap"></button>
+          </div>
+        </div>
+
+        <div id="shopping-approval-banner" class="rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold border"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 space-y-3">
+            <h3 id="shopping-weekly-heading" class="text-sm sm:text-base font-extrabold text-slate-900"></h3>
+            <div id="shopping-weekly-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 id="shopping-pantry-heading" class="text-sm sm:text-base font-extrabold text-slate-900"></h3>
+              <span id="shopping-pantry-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cream-200 text-slate-700"></span>
+            </div>
+
+            <div class="flex gap-2">
+              <input
+                id="pantry-new-input"
+                type="text"
+                onkeydown="if(event.key==='Enter'){event.preventDefault();addPantryStaple();}"
+                class="flex-1 px-3 py-2 rounded-xl border border-stone-300 bg-cream-50 text-xs sm:text-sm"
+              />
+              <button
+                type="button"
+                id="btn-add-pantry"
+                onclick="addPantryStaple()"
+                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-forest-600 hover:bg-forest-700 text-white transition"
+              ></button>
+            </div>
+
+            <div id="shopping-pantry-list" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: SETTINGS, FIXED BASELINE, DRIVE JSON SYNC, PDF & FAVORITES -->
+    <section id="section-settings" class="tab-section hidden space-y-6">
+      <!-- Fixed Non-Editable Nutritional Baseline -->
+      <div class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="baseline-settings-title" class="text-lg sm:text-xl font-extrabold text-slate-900"></h2>
+            <p id="baseline-settings-desc" class="text-xs sm:text-sm text-slate-600 mt-0.5"></p>
+          </div>
+          <span id="baseline-always-active-pill" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-forest-50 text-forest-800 border border-forest-200"></span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-2xl border border-stone-200 bg-cream-50/70 p-4 space-y-1.5">
+            <h3 id="pillar-growth-title" class="text-sm font-extrabold text-slate-900"></h3>
+            <p id="pillar-growth-desc" class="text-xs text-slate-600 leading-relaxed"></p>
+          </div>
+          <div class="rounded-2xl border border-stone-200 bg-cream-50/70 p-4 space-y-1.5">
+            <h3 id="pillar-cholesterol-title" class="text-sm font-extrabold text-slate-900"></h3>
+            <p id="pillar-cholesterol-desc" class="text-xs text-slate-600 leading-relaxed"></p>
+          </div>
+          <div class="rounded-2xl border border-stone-200 bg-cream-50/70 p-4 space-y-1.5">
+            <h3 id="pillar-menopause-title" class="text-sm font-extrabold text-slate-900"></h3>
+            <p id="pillar-menopause-desc" class="text-xs text-slate-600 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Explicit Google Drive JSON Sync & Local File Backup -->
+      <div class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-6 shadow-sm space-y-5 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="drive-sync-title" class="text-lg sm:text-xl font-extrabold text-slate-900"></h2>
+            <p id="drive-sync-desc" class="text-xs sm:text-sm text-slate-600 mt-0.5"></p>
+          </div>
+          <span id="drive-last-sync-badge" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cream-100 text-slate-700 border border-stone-200"></span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-2xl border border-forest-200 bg-forest-50/40 p-4 space-y-3">
+            <h3 id="drive-upload-box-title" class="text-sm sm:text-base font-extrabold text-slate-900"></h3>
+            <p id="drive-upload-box-desc" class="text-xs text-slate-600 leading-relaxed"></p>
+            <button
+              type="button"
+              id="btn-drive-upload-json"
+              onclick="uploadJsonToGoogleDrive()"
+              class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-forest-600 hover:bg-forest-700 text-white shadow-sm transition"
+            ></button>
+          </div>
+
+          <div class="rounded-2xl border border-stone-200 bg-cream-50/70 p-4 space-y-3">
+            <h3 id="drive-load-box-title" class="text-sm sm:text-base font-extrabold text-slate-900"></h3>
+            <p id="drive-load-box-desc" class="text-xs text-slate-600 leading-relaxed"></p>
+            <button
+              type="button"
+              id="btn-drive-load-json"
+              onclick="loadJsonFromGoogleDrive()"
+              class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-900 text-white shadow-sm transition"
+            ></button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+          <div>
+            <label id="label-drive-file-name" for="drive-file-name-input" class="block text-xs font-bold text-slate-700 mb-1"></label>
+            <input
+              id="drive-file-name-input"
+              type="text"
+              oninput="updateDriveFileName(this.value)"
+              class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-cream-50 text-sm"
+            />
+          </div>
+          <div>
+            <label id="label-drive-webhook" for="drive-webhook-input" class="block text-xs font-bold text-slate-700 mb-1"></label>
+            <input
+              id="drive-webhook-input"
+              type="url"
+              oninput="updateDriveWebhook(this.value)"
+              placeholder="https://script.google.com/macros/s/..."
+              class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-cream-50 text-sm"
+            />
+          </div>
+        </div>
+        <p id="drive-webhook-help" class="text-xs text-slate-500"></p>
+
+        <div class="pt-3 border-t border-stone-100 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 id="local-json-title" class="text-sm font-extrabold text-slate-900"></h3>
+            <p id="local-json-desc" class="text-xs text-slate-600"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="btn-export-json"
+              onclick="downloadStateJson()"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-cream-100 hover:bg-stone-200 text-slate-800 border border-stone-300 transition"
+            ></button>
+            <label
+              id="btn-import-json-label"
+              for="import-json-file-input"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-cream-100 hover:bg-stone-200 text-slate-800 border border-stone-300 transition cursor-pointer"
+            ></label>
+            <input id="import-json-file-input" type="file" accept="application/json,.json" onchange="handleJsonFileImport(event)" class="hidden" />
+          </div>
+        </div>
+      </div>
+
+      <!-- PDF Export & Printable Sheet -->
+      <div id="pdf-export-card" class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+          <div>
+            <h2 id="pdf-section-title" class="text-lg sm:text-xl font-extrabold text-slate-900"></h2>
+            <p id="pdf-section-desc" class="text-xs sm:text-sm text-slate-600 mt-0.5"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-pdf-portrait" onclick="setPdfOrientation('portrait')" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition"></button>
+            <button type="button" id="btn-pdf-landscape" onclick="setPdfOrientation('landscape')" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition"></button>
+            <button type="button" id="btn-print-pdf" onclick="window.print()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-forest-600 hover:bg-forest-700 text-white shadow-sm transition"></button>
+          </div>
+        </div>
+
+        <div id="pdf-printable-sheet" class="print-sheet rounded-2xl border border-stone-200 bg-cream-50/60 p-4 space-y-3"></div>
+      </div>
+
+      <!-- Saved Favorite Weeks -->
+      <div class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-6 shadow-sm space-y-4 no-print">
+        <h2 id="favorites-heading" class="text-lg sm:text-xl font-extrabold text-slate-900"></h2>
+        <div id="favorites-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-stone-200 mt-10 no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-600">
+      <p id="footer-text" class="font-semibold"></p>
+      <p id="footer-storage-note"></p>
+    </div>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = 'familiaren_menu_osasungarria_v5_state';
+    const DRIVE_JSON_STORE_KEY = 'familiaren_menu_osasungarria_v5_drive_json';
+
+    const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+    // Full 5-meal daily cycle: Desayuno, Almuerzo, Comida, Merienda, Cena
+    const MEAL_SLOTS = ['breakfast', 'midmorning', 'lunch', 'snack', 'dinner'];
+
+    /**
+     * Bilingual dictionary (ES / EU)
+     */
+    const I18N = {
+      es: {
+        appTitle: 'Familiaren Menu Osasungarria / Planificador Familiar',
+        appSubtitle: '5 comidas al día · Base fija: Crecimiento · Colesterol · Menopausia · Antiinflamatorio & Microbiota · TM31',
+        approveOn: 'Menú aprobado · Lista activa',
+        approveOff: 'Pendiente de visto bueno',
+        quickPdf: '📄 PDF',
+        storageNote: 'Persistencia local activa (localStorage) · PWA lista para GitHub Pages',
+        tabs: {
+          planner: '📅 Menú Semanal',
+          recipes: '🍲 Recetario & IA',
+          batch: '🥣 Batch Cooking TM31',
+          fridge: '🧊 Nevera & Equilibrio',
+          shopping: '🛒 Lista de la Compra',
+          settings: '⚙️ Ajustes, PDF y Drive'
+        },
+        weekTitleLabel: 'Semana',
+        fixedBaselineChip: '🔒 Base fija: Crecimiento · Colesterol · Menopausia',
+        saveFavorite: '⭐ Guardar favorita',
+        autoBalance: '✨ Semana equilibrada',
+        daySelectorHint: 'Selecciona un día (Lunes a Domingo) para editar las 5 comidas y el Día de Deporte',
+        days: {
+          mon: 'Lunes',
+          tue: 'Martes',
+          wed: 'Miércoles',
+          thu: 'Jueves',
+          fri: 'Viernes',
+          sat: 'Sábado',
+          sun: 'Domingo'
+        },
+        meals: {
+          breakfast: 'Desayuno (Gosaria)',
+          midmorning: 'Almuerzo (Hamaiketakoa)',
+          lunch: 'Comida (Bazkaria)',
+          snack: 'Merienda (Askaria)',
+          dinner: 'Cena (Afaria)'
+        },
+        mealsShort: {
+          breakfast: 'Desayuno',
+          midmorning: 'Almuerzo',
+          lunch: 'Comida',
+          snack: 'Merienda',
+          dinner: 'Cena'
+        },
+        weekOverviewTitle: 'Vista compacta semanal (5 comidas + deporte)',
+        weekOverviewSubtitle: 'Pulsa un día para editar sus 5 franjas y su sesión deportiva',
+        sportHeading: 'Día de Deporte (Kirol Eguna): franja horaria e intensidad',
+        sportEnabledLabel: 'Día con práctica deportiva',
+        sportNoSportNote: 'Sin sesión deportiva programada hoy. Activa el interruptor para configurar franja (Mañana/Tarde), intensidad (Baja/Media/Alta) y snack de recuperación.',
+        timeOfDayLabel: 'Franja horaria',
+        morningLabel: 'Mañana (Goizean)',
+        afternoonLabel: 'Tarde (Arratsaldean)',
+        intensityModeLabel: 'Cálculo de intensidad',
+        modeDirect: 'Selección directa',
+        modeAuto: 'Duración y carga',
+        intensityLabel: 'Intensidad',
+        low: 'Baja (Baxua)',
+        medium: 'Media (Ertaina)',
+        high: 'Alta (Altua)',
+        durationMinLabel: 'Duración (minutos)',
+        perceivedLoadLabel: 'Carga percibida',
+        loadLow: 'Baja · Rodaje suave / paseo activo',
+        loadMedium: 'Media · Ritmo moderado / sesión constante',
+        loadHigh: 'Alta · Series / partido / carga exigente',
+        autoCalculatedTag: 'Calculado por duración y carga',
+        sportRecTitle: 'Ajuste en el menú y snack de recuperación',
+        recoverySnackPrefix: 'Snack de recuperación sugerido:',
+        recipeSearchPlaceholder: 'Buscar receta en las 5 franjas, ingredientes o beneficios...',
+        allSlotsOption: 'Todas las franjas (5 comidas)',
+        toggleImportBtn: '➕ Importar / Crear receta (IA / Manual)',
+        importTitle: 'Importar o crear receta (Foto, URL/Texto o Manual)',
+        importDesc: 'Añade recetas para desayuno, almuerzo, comida, merienda o cena con enfoque antiinflamatorio/microbiota y Thermomix TM31.',
+        modePhoto: '📷 Foto',
+        modeText: '🔗 URL / Texto',
+        modeManual: '✍️ Manual',
+        aiKeyLabel: 'Clave API de IA (opcional)',
+        aiKeyHint: 'Se guarda solo en tu navegador. No es obligatoria para crear o importar recetas.',
+        photoFileLabel: 'Selecciona una foto del plato o receta',
+        photoSelectedPrefix: 'Imagen cargada:',
+        urlTextLabel: 'Pega una URL o el texto de la receta',
+        urlTextPlaceholder: 'Ej. Bol de avena con nueces, canela y arándanos o crema templada de calabaza...',
+        manualNameEs: 'Nombre en Castellano',
+        manualNameEu: 'Nombre en Euskara Batua',
+        manualSlot: 'Franja del menú',
+        manualTm31: 'Parámetros Thermomix TM31',
+        manualIng: 'Ingredientes (separados por coma)',
+        manualDesc: 'Descripción y aporte nutricional',
+        cancelBtn: 'Cancelar',
+        saveRecipeBtn: 'Guardar en recetario',
+        tm31Label: 'Thermomix TM31',
+        ingredientsLabel: 'Ingredientes',
+        batchTitle: 'Batch Cooking con Thermomix TM31',
+        batchDesc: 'Secuencia organizada para preparar bases de las 5 comidas, cremas antiinflamatorias y legumbres en una sesión, adaptada a los días de deporte.',
+        batchSportBadgePrefix: 'Días de deporte activos:',
+        trafficTitle: 'Semáforo de equilibrio semanal',
+        trafficSubtitle: 'Evaluación en vivo de antiinflamación, microbiota, omega-3/legumbres y cobertura de la base fija + deporte',
+        trafficGood: '🟢 Equilibrio semanal muy sólido',
+        trafficMid: '🟡 Equilibrio bueno · Reforzar variedad',
+        trafficLow: '🟠 Variedad baja · Revisa platos de la semana',
+        metricAnti: 'Antiinflamatorio y especias',
+        metricMicro: 'Microbiota (fibra / fermentados)',
+        metricOmega: 'Omega-3, legumbres y verdura',
+        metricBaseSport: 'Base fija (3/3) + Deporte',
+        fridgeTitle: '¿Qué tengo en la nevera?',
+        fridgeDesc: 'Marca o añade ingredientes disponibles para localizar recetas compatibles en cualquiera de las 5 comidas.',
+        fridgeInputPlaceholder: 'Añadir ingrediente (ej. calabaza, garbanzos, salmón, avena...)',
+        addBtn: 'Añadir',
+        quickChipsLabel: 'Ingredientes frecuentes',
+        matchesHeading: 'Recetas compatibles con tu nevera',
+        matchedPrefix: 'Coinciden:',
+        shoppingTitle: 'Lista de la compra semanal (5 comidas + despensa)',
+        shoppingDesc: 'Vinculada al visto bueno del menú. Reúne ingredientes de desayuno, almuerzo, comida, merienda y cena conservando tus tachados.',
+        clearCheckedBtn: 'Limpiar tachados',
+        shoppingApprovedBanner: '✅ Menú con visto bueno: lista sincronizada con las 5 comidas de la semana conservando tus tachados y despensa fija.',
+        shoppingUnapprovedBanner: '⚠️ Menú pendiente de visto bueno: aprueba el menú para confirmar la sincronización completa o revisa los ingredientes.',
+        weeklyIngredientsTitle: 'Ingredientes del menú semanal (5 comidas)',
+        pantryTitle: 'Despensa básica fija',
+        pantryBadge: 'Fija en casa',
+        pantryInputPlaceholder: 'Añadir básico fijo (ej. AOVE, avena, sal marina...)',
+        baselineSettingsTitle: 'Perfil nutricional fijo (siempre activo)',
+        baselineSettingsDesc: 'Este planificador no solicita comensales, edades ni repartos por persona. Aplica de forma permanente estos tres criterios en toda la aplicación:',
+        baselineAlwaysActivePill: 'Siempre activo · Sin datos de comensales',
+        pillarGrowthTitle: '🌱 Etapa de crecimiento',
+        pillarGrowthDesc: 'Garantiza energía suficiente, proteína de calidad, carbohidratos complejos y micronutrientes clave (hierro, zinc, calcio) sin restricciones rígidas.',
+        pillarCholesterolTitle: '🫀 Control de colesterol',
+        pillarCholesterolDesc: 'Prioriza grasas cardiosaludables (aceite de oliva virgen extra, pescado azul, frutos secos y semillas) y fibra soluble (legumbres, verduras, avena).',
+        pillarMenopauseTitle: '🌸 Etapa de menopausia',
+        pillarMenopauseDesc: 'Refuerza calcio, vitamina D y magnesio, fibra prebiótica y fitoestrógenos suaves (legumbres, semillas), cuidando cenas ligeras con deporte de tarde.',
+        driveSyncTitle: 'Sincronización mediante archivo JSON en Google Drive',
+        driveSyncDesc: 'Acciones explícitas y seguras: sube el JSON a Google Drive cuando quieras guardar un punto de respaldo/sincronización o cárgala desde Drive con confirmación previa.',
+        driveLastSyncPrefix: 'Última acción Drive:',
+        driveNeverSynced: 'Sin sincronización registrada aún',
+        driveUploadTitle: 'Subir JSON a Drive',
+        driveUploadDesc: 'Exporta y guarda el JSON estructurado (5 comidas, deporte, recetario, nevera, compra y favoritos) con marca de tiempo.',
+        btnDriveUpload: '⬆️ Subir JSON a Drive',
+        driveLoadTitle: 'Cargar JSON desde Drive',
+        driveLoadDesc: 'Selecciona o carga el JSON de Google Drive, valida su estructura y pide confirmación antes de sobrescribir tus cambios locales.',
+        btnDriveLoad: '⬇️ Cargar JSON desde Drive',
+        driveFileNameLabel: 'Nombre del archivo JSON en Google Drive',
+        driveWebhookLabel: 'URL de sincronización Drive / Apps Script (opcional)',
+        driveWebhookHelp: 'Al pulsar "Subir JSON a Drive" se guarda el snapshot JSON y se descarga el archivo .json para subirlo o moverlo en Google Drive.',
+        localJsonTitle: 'Respaldo directo en archivo (.json)',
+        localJsonDesc: 'Exporta o importa el archivo JSON completo para moverlo manualmente entre cuentas de Gmail o dispositivos.',
+        btnExportJson: 'Descargar .json',
+        btnImportJson: 'Importar .json',
+        confirmLoadOverwriteMsg: '¿Confirmas cargar este JSON desde Drive y sobrescribir el planificador actual? Se creará un respaldo local previo por seguridad.',
+        confirmLoadButton: 'Sí, cargar y sobrescribir',
+        cancelConfirmButton: 'Cancelar',
+        pdfSectionTitle: 'Exportar / Imprimir menú en PDF',
+        pdfSectionDesc: 'Prepara la vista de impresión en A4 vertical u horizontal con las 5 comidas diarias, los días de deporte y la base nutricional fija.',
+        pdfPortraitBtn: 'A4 Vertical',
+        pdfLandscapeBtn: 'A4 Horizontal',
+        printPdfBtn: '🖨️ Imprimir / Guardar PDF',
+        favoritesHeading: 'Semanas favoritas guardadas',
+        noFavoritesMsg: 'Aún no has guardado ninguna semana favorita.',
+        loadFavBtn: 'Cargar semana',
+        deleteFavBtn: 'Eliminar',
+        footerText: 'Familiaren Menu Osasungarria / Planificador Familiar · EU / ES · TM31',
+        toastSavedFav: 'Semana guardada en favoritas.',
+        toastLoadedFav: 'Semana favorita cargada.',
+        toastDeletedFav: 'Semana favorita eliminada.',
+        toastAutoWeek: 'Semana equilibrada generada con 5 comidas, base fija y días de deporte.',
+        toastRecipeAdded: 'Receta añadida al recetario.',
+        toastDriveUploaded: 'JSON subido y exportado para Google Drive.',
+        toastDriveLoaded: 'JSON cargado desde Google Drive y aplicado (con respaldo previo guardado).',
+        toastDriveEmpty: 'No se encontró ningún JSON previo en Google Drive para cargar.',
+        toastJsonExported: 'Archivo JSON descargado.',
+        toastJsonImported: 'Archivo JSON importado correctamente.',
+        toastJsonError: 'No se pudo leer o validar el archivo JSON seleccionado.'
+      },
+      eu: {
+        appTitle: 'Familiaren Menu Osasungarria / Planificador Familiar',
+        appSubtitle: '5 otordu egunean · Oinarri finkoa: Hazkuntza · Kolesterola · Menopausia · Antiinflamatorioa & Mikrobiota · TM31',
+        approveOn: 'Menua onartuta · Zerrenda aktibo',
+        approveOff: 'Onarpenaren zain',
+        quickPdf: '📄 PDF',
+        storageNote: 'Tokiko biltegiratzea aktibo (localStorage) · PWA GitHub Pageserako prest',
+        tabs: {
+          planner: '📅 Asteko Menua',
+          recipes: '🍲 Errezetak & AA',
+          batch: '🥣 Batch Cooking TM31',
+          fridge: '🧊 Hozkailua & Oreka',
+          shopping: '🛒 Erosketa Zerrenda',
+          settings: '⚙️ Doikuntzak, PDF eta Drive'
+        },
+        weekTitleLabel: 'Astea',
+        fixedBaselineChip: '🔒 Oinarri finkoa: Hazkuntza · Kolesterola · Menopausia',
+        saveFavorite: '⭐ Gogokoetan gorde',
+        autoBalance: '✨ Aste orekatua',
+        daySelectorHint: 'Hautatu egun bat (Astelehena–Igandea) 5 otorduak eta Kirol Eguna editatzeko',
+        days: {
+          mon: 'Astelehena',
+          tue: 'Asteartea',
+          wed: 'Asteazkena',
+          thu: 'Osteguna',
+          fri: 'Ostirala',
+          sat: 'Larunbata',
+          sun: 'Igandea'
+        },
+        meals: {
+          breakfast: 'Gosaria (Desayuno)',
+          midmorning: 'Hamaiketakoa (Almuerzo)',
+          lunch: 'Bazkaria (Comida)',
+          snack: 'Askaria (Merienda)',
+          dinner: 'Afaria (Cena)'
+        },
+        mealsShort: {
+          breakfast: 'Gosaria',
+          midmorning: 'Hamaiketakoa',
+          lunch: 'Bazkaria',
+          snack: 'Askaria',
+          dinner: 'Afaria'
+        },
+        weekOverviewTitle: 'Asteko laburpen trinkoa (5 otordu + kirola)',
+        weekOverviewSubtitle: 'Sakatu egun bat bere 5 tarteak eta kirol-saioa editatzeko',
+        sportHeading: 'Kirol Eguna: ordu-tartea eta intentsitatea',
+        sportEnabledLabel: 'Kirol saioa duen eguna',
+        sportNoSportNote: 'Gaur ez dago kirol-saiorik programatuta. Aktibatu etengailua ordu-tartea (Goizean/Arratsaldean), intentsitatea (Baxua/Ertaina/Altua) eta berreskuratze-snacka zehazteko.',
+        timeOfDayLabel: 'Ordu-tartea',
+        morningLabel: 'Goizean (Mañana)',
+        afternoonLabel: 'Arratsaldean (Tarde)',
+        intensityModeLabel: 'Intentsitate-kalkulua',
+        modeDirect: 'Zuzeneko hautaketa',
+        modeAuto: 'Iraupena eta zama',
+        intensityLabel: 'Intentsitatea',
+        low: 'Baxua (Baja)',
+        medium: 'Ertaina (Media)',
+        high: 'Altua (Alta)',
+        durationMinLabel: 'Iraupena (minutuak)',
+        perceivedLoadLabel: 'Hautemandako zama',
+        loadLow: 'Baxua · Errulo leuna / osteratxo aktiboa',
+        loadMedium: 'Ertaina · Erritmo ertaina / saio egonkorra',
+        loadHigh: 'Altua · Serieak / partida / zama handia',
+        autoCalculatedTag: 'Iraupen eta zamaren arabera kalkulatua',
+        sportRecTitle: 'Menuko egokitzapena eta berreskuratze-snacka',
+        recoverySnackPrefix: 'Gomendatutako berreskuratze-snacka:',
+        recipeSearchPlaceholder: 'Bilatu errezeta 5 tarteetan, osagaietan edo onuretan...',
+        allSlotsOption: 'Tarte guztiak (5 otordu)',
+        toggleImportBtn: '➕ Errezeta gehitu / Inportatu (AA / Eskuz)',
+        importTitle: 'Errezeta inportatu edo sortu (Argazkia, URL/Testua edo Eskuz)',
+        importDesc: 'Gehitu gosari, hamaiketako, bazkari, askari edo afarirako errezetak ikuspegi antiinflamatorio/mikrobiota eta Thermomix TM31ekin.',
+        modePhoto: '📷 Argazkia',
+        modeText: '🔗 URL / Testua',
+        modeManual: '✍️ Eskuz',
+        aiKeyLabel: 'AA API gakoa (aukerakoa)',
+        aiKeyHint: 'Zure nabigatzailean soilik gordetzen da. Ez da derrigorrezkoa errezetak sortu edo inportatzeko.',
+        photoFileLabel: 'Hautatu plater edo errezetaren argazki bat',
+        photoSelectedPrefix: 'Hautatutako irudia:',
+        urlTextLabel: 'Itsatsi URL bat edo errezetaren testua',
+        urlTextPlaceholder: 'Adb. Olo-bola intxaur, kanela eta ahabiekin edo kalabaza-krema epela...',
+        manualNameEs: 'Izena Gaztelaniaz',
+        manualNameEu: 'Izena Euskara Batuan',
+        manualSlot: 'Menuaren tartea',
+        manualTm31: 'Thermomix TM31 parametroak',
+        manualIng: 'Osagaiak (komaz bereizita)',
+        manualDesc: 'Deskribapena eta elikadura-ekarpena',
+        cancelBtn: 'Utzi',
+        saveRecipeBtn: 'Errezetategian gorde',
+        tm31Label: 'Thermomix TM31',
+        ingredientsLabel: 'Osagaiak',
+        batchTitle: 'Batch Cooking Thermomix TM31rekin',
+        batchDesc: 'Saio bakarrean 5 otorduetarako oinarriak, krema antiinflamatorioak eta lekaleak aurreratzeko sekuentzia, kirol-egunetara egokituta.',
+        batchSportBadgePrefix: 'Kirol-egun aktiboak:',
+        trafficTitle: 'Asteko oreka-semaforoa',
+        trafficSubtitle: 'Zuzeneko ebaluazioa: antiinflamatorioa, mikrobiota, omega-3/lekaleak eta oinarri finkoa + kirola',
+        trafficGood: '🟢 Asteko oreka oso sendoa',
+        trafficMid: '🟡 Oreka ona · Aniztasuna indartu',
+        trafficLow: '🟠 Aniztasun baxua · Asteko platerak berrikusi',
+        metricAnti: 'Antiinflamatorioa eta espezia',
+        metricMicro: 'Mikrobiota (zuntza / hartzituak)',
+        metricOmega: 'Omega-3, lekaleak eta barazkiak',
+        metricBaseSport: 'Oinarri finkoa (3/3) + Kirola',
+        fridgeTitle: 'Zer daukat hozkailuan?',
+        fridgeDesc: 'Markatu edo gehitu dituzun osagaiak 5 otorduetako errezeta bateragarriak berehala aurkitzeko.',
+        fridgeInputPlaceholder: 'Gehitu osagaia (adib. kalabaza, garbantzuak, izokina, oloa...)',
+        addBtn: 'Gehitu',
+        quickChipsLabel: 'Ohiko osagaiak',
+        matchesHeading: 'Zure hozkailuarekin bateragarriak diren errezetak',
+        matchedPrefix: 'Bat datozenak:',
+        shoppingTitle: 'Asteko erosketa zerrenda (5 otordu + despentsa)',
+        shoppingDesc: 'Menuaren onarpenari lotuta. Gosari, hamaiketako, bazkari, askari eta afarietako osagaiak biltzen ditu, markatutakoak mantenduz.',
+        clearCheckedBtn: 'Markatutakoak garbitu',
+        shoppingApprovedBanner: '✅ Onartutako menua: zerrenda asteko 5 otorduekin eguneratuta, markak eta despentsa finkoa mantenduz.',
+        shoppingUnapprovedBanner: '⚠️ Onarpenaren zain dagoen menua: onartu menua sinkronizazio osoa baieztatzeko edo osagaiak berrikusteko.',
+        weeklyIngredientsTitle: 'Asteko menuko osagaiak (5 otordu)',
+        pantryTitle: 'Oinarrizko despentsa finkoa',
+        pantryBadge: 'Etxean finkoa',
+        pantryInputPlaceholder: 'Gehitu oinarrizko gaia (adib. OHEO, oloa, itsas gatza...)',
+        baselineSettingsTitle: 'Elikadura-profil finkoa (beti aktibo)',
+        baselineSettingsDesc: 'Planifikatzaile honek ez du mahikide-kopururik, adinik edo pertsonako banaketarik eskatzen. Hiru irizpide hauek beti aplikatzen ditu aplikazio osoan:',
+        baselineAlwaysActivePill: 'Beti aktibo · Mahikide-daturik gabe',
+        pillarGrowthTitle: '🌱 Hazkuntza-aldia',
+        pillarGrowthDesc: 'Energia nahikoa, kalitatezko proteina, karbohidrato konplexuak eta funtsezko mikronutrienteak (burdina, zinka, kaltzioa) bermatzen ditu murrizketa gogorrik gabe.',
+        pillarCholesterolTitle: '🫀 Kolesterolaren kontrola',
+        pillarCholesterolDesc: 'Gantz kardiobaskular osasungarriak (OHEO, arrain urdina, fruitu lehorrak eta haziak) eta zuntz disolbagarria (lekaleak, barazkiak, oloa) lehenesten ditu.',
+        pillarMenopauseTitle: '🌸 Menopausia-aldia',
+        pillarMenopauseDesc: 'Kaltzioa, D bitamina eta magnesioa, zuntz prebiotikoa eta fitoestrogeno leunak (lekaleak, haziak) indartzen ditu, arratsaldeko kirolarekin afari arinak zainduz.',
+        driveSyncTitle: 'Sinkronizazioa Google Driveko JSON fitxategi bidez',
+        driveSyncDesc: 'Ekintza esplizitu eta seguruak: igo JSONa Google Drivera babeskopia/sinkronizazioa gordetzeko edo kargatu Drivetik tokiko lana gainidatzi aurretik baieztatuta.',
+        driveLastSyncPrefix: 'Azken Drive ekintza:',
+        driveNeverSynced: 'Oraindik ez dago sinkronizaziorik erregistratuta',
+        driveUploadTitle: 'JSONa Drive-ra igo',
+        driveUploadDesc: 'JSON egituratua (5 otordu, kirola, errezetak, hozkailua, erosketa eta gogokoenak) esportatu eta gordetzen du ordu-markarekin.',
+        btnDriveUpload: '⬆️ JSONa Drive-ra igo',
+        driveLoadTitle: 'JSONa Drive-tik kargatu',
+        driveLoadDesc: 'Google Driveko JSONa hautatu edo kargatzen du, egitura balidatzen du eta tokiko aldaketak gainidatzi aurretik baieztapena eskatzen du.',
+        btnDriveLoad: '⬇️ JSONa Drive-tik kargatu',
+        driveFileNameLabel: 'JSON fitxategiaren izena Google Driven',
+        driveWebhookLabel: 'Drive / Apps Script sinkronizazio-URLa (aukerakoa)',
+        driveWebhookHelp: '"JSONa Drive-ra igo" sakatzean JSON snapshot-a gordetzen da eta .json fitxategia deskargatzen da Google Driven igotzeko edo mugitzeko.',
+        localJsonTitle: 'Zuzeneko babeskopia fitxategian (.json)',
+        localJsonDesc: 'Esportatu edo inportatu JSON fitxategi osoa Gmail kontuen edo gailuen artean eskuz mugitzeko.',
+        btnExportJson: '.json deskargatu',
+        btnImportJson: '.json inportatu',
+        confirmLoadOverwriteMsg: 'Ziur zaude Driveko JSON hau kargatu eta egungo planifikatzailea gainidatzi nahi duzula? Aurretiko tokiko babeskopia gordeko da segurtasunez.',
+        confirmLoadButton: 'Bai, kargatu eta gainidatzi',
+        cancelConfirmButton: 'Utzi',
+        pdfSectionTitle: 'Menua PDFan esportatu / Inprimatu',
+        pdfSectionDesc: 'Prestatu A4 bertikal edo horizontaleko inprimaketa-bista eguneko 5 otorduekin, kirol-egunekin eta oinarri finkoarekin.',
+        pdfPortraitBtn: 'A4 Bertikala',
+        pdfLandscapeBtn: 'A4 Horizontala',
+        printPdfBtn: '🖨️ Inprimatu / PDF gorde',
+        favoritesHeading: 'Gordetako aste gogokoenak',
+        noFavoritesMsg: 'Oraindik ez duzu aste gogokoenik gorde.',
+        loadFavBtn: 'Astea kargatu',
+        deleteFavBtn: 'Ezabatu',
+        footerText: 'Familiaren Menu Osasungarria / Planificador Familiar · EU / ES · TM31',
+        toastSavedFav: 'Astea gogokoetan gordeta.',
+        toastLoadedFav: 'Aste gogokoa kargatuta.',
+        toastDeletedFav: 'Aste gogokoa ezabatuta.',
+        toastAutoWeek: 'Aste orekatua sortuta 5 otordu, oinarri finko eta kirol-egunekin.',
+        toastRecipeAdded: 'Errezeta errezetategian gehituta.',
+        toastDriveUploaded: 'JSONa igota eta esportatuta Google Driverako.',
+        toastDriveLoaded: 'JSONa Drive-tik kargatuta eta aplikatuta (aurretiko babeskopia gordeta).',
+        toastDriveEmpty: 'Ez da aurretiko JSONik aurkitu Drive-n kargatzeko.',
+        toastJsonExported: 'JSON fitxategia deskargatuta.',
+        toastJsonImported: 'JSON fitxategia ondo inportatuta.',
+        toastJsonError: 'Ezin izan da hautatutako JSON fitxategia irakurri edo balidatu.'
+      }
+    };
+
+    /**
+     * Recipe bank across all 5 meal slots (Desayuno, Almuerzo, Comida, Merienda, Cena)
+     * Including "Crema templada de calabaza, cúrcuma y jengibre con garbanzos crujientes"
+     */
+    const INITIAL_RECIPES = [
+      {
+        id: 'oat-walnut-berry-bowl',
+        slot: 'breakfast',
+        name: {
+          es: 'Gachas cremosas de avena con nueces, arándanos y canela',
+          eu: 'Olo-ahi krematsua intxaurrekin, ahabiekin eta kanelarekin'
+        },
+        tm31: '8 min · 90°C · Giro izk. · Vel. 1 (avena + bebida/agua)',
+        ingredients: ['avena', 'nueces', 'arándanos', 'canela', 'semillas de lino'],
+        tags: ['antiinflamatorio', 'microbiota', 'tm31'],
+        benefit: {
+          es: 'Beta-glucanos para colesterol, omega-3 de nuez y energía sostenida para crecimiento y menopausia.',
+          eu: 'Beta-glukanoak kolesterolerako, intxaurren omega-3 eta energia egonkorra hazkuntza eta menopausiarako.'
+        }
+      },
+      {
+        id: 'egg-tomato-sourdough-toast',
+        slot: 'breakfast',
+        name: {
+          es: 'Tostada integral con huevo campero, tomate rallado y AOVE',
+          eu: 'Ogi integraleko tosta landa-arrautzarekin, tomate birrinduarekin eta OHEOrekin'
+        },
+        tm31: '6 min · 90°C · Giro izk. · Vel. 1 (huevo escalfado/revuelto suave)',
+        ingredients: ['huevo', 'tomate', 'pan integral', 'aove', 'orégano'],
+        tags: ['antiinflamatorio', 'tm31'],
+        benefit: {
+          es: 'Proteína completa, colina y grasas cardiosaludables; buen soporte previo en mañanas de deporte.',
+          eu: 'Proteina osoa, kolina eta gantz kardiobaskularrak; euskarri ona goizeko kirol-egunetan.'
+        }
+      },
+      {
+        id: 'kefir-pear-chia-bowl',
+        slot: 'midmorning',
+        name: {
+          es: 'Kéfir natural o yogur con pera, chía y almendras',
+          eu: 'Kefir naturala edo jogurta udarearekin, txinarekin eta almendrekin'
+        },
+        tm31: 'No requiere cocción TM31 · Mezclar y reposar 10 min',
+        ingredients: ['kéfir', 'pera', 'chía', 'almendras'],
+        tags: ['microbiota', 'antiinflamatorio'],
+        benefit: {
+          es: 'Probióticos y fibra soluble para microbiota, calcio y magnesio para hueso y menopausia.',
+          eu: 'Probiotikoak eta zuntz disolbagarria mikrobiotarako, kaltzioa eta magnesioa hezur eta menopausiarako.'
+        }
+      },
+      {
+        id: 'hummus-carrot-cucumber-sticks',
+        slot: 'midmorning',
+        name: {
+          es: 'Hummus suave de garbanzo con bastones de zanahoria y pepino',
+          eu: 'Garbantzu-hummus leuna azenario eta luzoker makilatxoekin'
+        },
+        tm31: '40 s · Vel. 5→8 (triturar garbanzos, tahini, limón y AOVE)',
+        ingredients: ['garbanzos', 'zanahoria', 'pepino', 'limón', 'aove'],
+        tags: ['antiinflamatorio', 'microbiota', 'tm31'],
+        benefit: {
+          es: 'Legumbre prebiótica y fibra crujiente para saciedad y control glucémico a media mañana.',
+          eu: 'Lekale prebiotikoa eta zuntz kurruskaria goiz erdian asebetetzeko eta gluzemia zaintzeko.'
+        }
+      },
+      {
+        id: 'pumpkin-turmeric-ginger-cream',
+        slot: 'lunch',
+        name: {
+          es: 'Crema templada de calabaza, cúrcuma y jengibre con garbanzos crujientes',
+          eu: 'Kalabaza, kurkuma eta jengibre krema epela garbantzu kurruskariekin'
+        },
+        tm31: '30 s · Vel. 5 (trocear) · 25 min · 100°C · Vel. 2 · 1 min · Vel. 5→8 (triturar)',
+        ingredients: ['calabaza', 'garbanzos', 'cúrcuma', 'jengibre', 'cebolla', 'aove', 'pipas de calabaza'],
+        tags: ['antiinflamatorio', 'microbiota', 'tm31'],
+        benefit: {
+          es: 'Fibra prebiótica, cúrcuma con pimienta negra y jengibre antiinflamatorios; garbanzos crujientes, semillas y AOVE final (adaptable con más hidrato en días de deporte).',
+          eu: 'Zuntz prebiotikoa, kurkuma piper beltzarekin eta jengibre antiinflamatorioa; garbantzu kurruskariak, haziak eta OHEO amaieran (kirol-egunetan karbohidrato gehiagorekin moldagarria).'
+        }
+      },
+      {
+        id: 'salmon-broccoli-quinoa',
+        slot: 'lunch',
+        name: {
+          es: 'Salmón al vapor con brócoli y quinoa antiinflamatoria',
+          eu: 'Izokina lurrunetan brokoliarekin eta kinoa antiinflamatorioarekin'
+        },
+        tm31: '18 min · Varoma · Vel. 1 (vapor) · 14 min · 100°C · Giro izk. · Vel. 1 (quinoa)',
+        ingredients: ['salmón', 'brócoli', 'quinoa', 'limón', 'aove', 'ajo'],
+        tags: ['antiinflamatorio', 'microbiota', 'tm31'],
+        benefit: {
+          es: 'Omega-3 marino para colesterol, brócoli sulforafano y quinoa completa para crecimiento y menopausia.',
+          eu: 'Itsasoko omega-3 kolesterolerako, brokoliaren sulforafanoa eta kinoa osoa hazkuntza eta menopausiarako.'
+        }
+      },
+      {
+        id: 'lentil-veggie-stew',
+        slot: 'lunch',
+        name: {
+          es: 'Estofado de lentejas con zanahoria, espinacas y comino',
+          eu: 'Dilista-gisatua azenarioarekin, espinakekin eta kuminoarekin'
+        },
+        tm31: '5 s · Vel. 5 (sofrito base) · 28 min · 100°C · Giro izk. · Vel. Cuchara',
+        ingredients: ['lentejas', 'zanahoria', 'espinacas', 'comino', 'cebolla', 'aove'],
+        tags: ['antiinflamatorio', 'microbiota', 'tm31'],
+        benefit: {
+          es: 'Fibra soluble para colesterol, hierro vegetal y soporte prebiótico para la microbiota.',
+          eu: 'Zuntz disolbagarria kolesterolerako, landare-burdina eta euskarri prebiotikoa mikrobiotarako.'
+        }
+      },
+      {
+        id: 'walnut-apple-cocoa-snack',
+        slot: 'snack',
+        name: {
+          es: 'Compota tibia de manzana y canela con nueces y cacao puro',
+          eu: 'Sagar eta kanela konpota epela intxaurrekin eta kakao puruarekin'
+        },
+        tm31: '10 min · 90°C · Giro izk. · Vel. 1 (manzana, canela y toque de cacao)',
+        ingredients: ['manzana', 'nueces', 'cacao puro', 'canela'],
+        tags: ['antiinflamatorio', 'microbiota', 'tm31'],
+        benefit: {
+          es: 'Polifenoles de cacao y manzana, pectina prebiótica y grasas saludables sin picos de azúcar.',
+          eu: 'Kakao eta sagarraren polifenolak, pektina prebiotikoa eta gantz osasungarriak azukre-gailurrik gabe.'
+        }
+      },
+      {
+        id: 'tahini-banana-oat-bite',
+        slot: 'snack',
+        name: {
+          es: 'Crema rápida de plátano maduro, crema de sésamo/tahini y avena',
+          eu: 'Platano heldu, sesamo/tahini krema eta oloaren nahasketa azkarra'
+        },
+        tm31: '20 s · Vel. 5 (triturar y mezclar)',
+        ingredients: ['plátano', 'sésamo', 'avena', 'canela'],
+        tags: ['microbiota', 'tm31'],
+        benefit: {
+          es: 'Práctico como merienda o snack post-entrenamiento en días de deporte con calcio de sésamo y potasio.',
+          eu: 'Praktikoa askari edo kirol-osteko snack gisa, sesamoaren kaltzio eta potasioarekin.'
+        }
+      },
+      {
+        id: 'hake-leek-potato-puree',
+        slot: 'dinner',
+        name: {
+          es: 'Merluza suave con parmentier ligero de puerro y patata',
+          eu: 'Legatz leuna porru eta patata parmentier arinarekin'
+        },
+        tm31: '22 min · 100°C · Giro izk. · Vel. 1 · 30 s · Vel. 4 (parmentier)',
+        ingredients: ['merluza', 'puerro', 'patata', 'perejil', 'aove'],
+        tags: ['microbiota', 'tm31'],
+        benefit: {
+          es: 'Cena digestiva y ligera, ideal tras deporte de tarde y para el descanso nocturno.',
+          eu: 'Afari arin eta erraz digeritzekoa, arratsaldeko kirolaren ondoren eta gaueko atsedenarako aproposa.'
+        }
+      },
+      {
+        id: 'zucchini-egg-frittata-tm31',
+        slot: 'dinner',
+        name: {
+          es: 'Tortilla jugosa de calabacín, cebolla tierna y hierbas suaves',
+          eu: 'Kuia, tipulin eta belar leunekin egindako tortilla mamitsua'
+        },
+        tm31: '6 min · 100°C · Giro izk. · Vel. 1 (pochar) · 12 min · Varoma · Vel. 1',
+        ingredients: ['calabacín', 'huevo', 'cebolla', 'aove', 'orégano'],
+        tags: ['antiinflamatorio', 'tm31'],
+        benefit: {
+          es: 'Proteína equilibrada y digestión suave para la noche.',
+          eu: 'Proteina orekatua eta digestio leuna gauerako.'
+        }
+      },
+      {
+        id: 'mackerel-tomato-herb-bake',
+        slot: 'dinner',
+        name: {
+          es: 'Caballa suave con tomate natural, ajo y albahaca',
+          eu: 'Berdela leunki tomate naturalarekin, baratxuriarekin eta albakarekin'
+        },
+        tm31: '10 min · 100°C · Giro izk. · Vel. 1 (salsa base)',
+        ingredients: ['caballa', 'tomate', 'ajo', 'albahaca', 'aove'],
+        tags: ['antiinflamatorio', 'tm31'],
+        benefit: {
+          es: 'Omega-3 y antioxidantes para el perfil lipídico y recuperación nocturna.',
+          eu: 'Omega-3 eta antioxidatzaileak lipido-profil eta gaueko berreskurapenerako.'
+        }
+      }
+    ];
+
+    /**
+     * Default week with all 5 meals per day + sport configuration
+     */
+    function createDefaultWeek() {
+      return {
+        mon: {
+          meals: {
+            breakfast: 'oat-walnut-berry-bowl',
+            midmorning: 'hummus-carrot-cucumber-sticks',
+            lunch: 'pumpkin-turmeric-ginger-cream',
+            snack: 'tahini-banana-oat-bite',
+            dinner: 'hake-leek-potato-puree'
+          },
+          sport: { enabled: true, timeOfDay: 'afternoon', mode: 'auto', intensity: 'medium', durationMin: 55, load: 'medium' }
+        },
+        tue: {
+          meals: {
+            breakfast: 'egg-tomato-sourdough-toast',
+            midmorning: 'kefir-pear-chia-bowl',
+            lunch: 'lentil-veggie-stew',
+            snack: 'walnut-apple-cocoa-snack',
+            dinner: 'mackerel-tomato-herb-bake'
+          },
+          sport: { enabled: false, timeOfDay: 'morning', mode: 'direct', intensity: 'low', durationMin: 40, load: 'low' }
+        },
+        wed: {
+          meals: {
+            breakfast: 'oat-walnut-berry-bowl',
+            midmorning: 'kefir-pear-chia-bowl',
+            lunch: 'salmon-broccoli-quinoa',
+            snack: 'tahini-banana-oat-bite',
+            dinner: 'zucchini-egg-frittata-tm31'
+          },
+          sport: { enabled: true, timeOfDay: 'morning', mode: 'auto', intensity: 'high', durationMin: 80, load: 'high' }
+        },
+        thu: {
+          meals: {
+            breakfast: 'egg-tomato-sourdough-toast',
+            midmorning: 'hummus-carrot-cucumber-sticks',
+            lunch: 'lentil-veggie-stew',
+            snack: 'walnut-apple-cocoa-snack',
+            dinner: 'hake-leek-potato-puree'
+          },
+          sport: { enabled: false, timeOfDay: 'afternoon', mode: 'direct', intensity: 'low', durationMin: 35, load: 'low' }
+        },
+        fri: {
+          meals: {
+            breakfast: 'oat-walnut-berry-bowl',
+            midmorning: 'kefir-pear-chia-bowl',
+            lunch: 'pumpkin-turmeric-ginger-cream',
+            snack: 'tahini-banana-oat-bite',
+            dinner: 'mackerel-tomato-herb-bake'
+          },
+          sport: { enabled: true, timeOfDay: 'afternoon', mode: 'direct', intensity: 'low', durationMin: 40, load: 'low' }
+        },
+        sat: {
+          meals: {
+            breakfast: 'egg-tomato-sourdough-toast',
+            midmorning: 'hummus-carrot-cucumber-sticks',
+            lunch: 'salmon-broccoli-quinoa',
+            snack: 'walnut-apple-cocoa-snack',
+            dinner: 'zucchini-egg-frittata-tm31'
+          },
+          sport: { enabled: true, timeOfDay: 'morning', mode: 'auto', intensity: 'medium', durationMin: 60, load: 'medium' }
+        },
+        sun: {
+          meals: {
+            breakfast: 'oat-walnut-berry-bowl',
+            midmorning: 'kefir-pear-chia-bowl',
+            lunch: 'pumpkin-turmeric-ginger-cream',
+            snack: 'tahini-banana-oat-bite',
+            dinner: 'hake-leek-potato-puree'
+          },
+          sport: { enabled: false, timeOfDay: 'morning', mode: 'direct', intensity: 'low', durationMin: 30, load: 'low' }
+        }
+      };
+    }
+
+    function createInitialState() {
+      return {
+        lang: 'es',
+        activeTab: 'planner',
+        selectedDay: 'mon',
+        weekTitle: 'Semana 1 · 5 Otordu · Base Osasungarria',
+        menuApproved: true,
+        pdfOrientation: 'portrait',
+        importMode: 'manual',
+        importPanelOpen: false,
+        selectedPhotoName: '',
+        aiApiKey: '',
+        pendingDriveLoadPayload: null,
+        recipes: JSON.parse(JSON.stringify(INITIAL_RECIPES)),
+        week: createDefaultWeek(),
+        favorites: [],
+        shoppingChecked: {},
+        pantryStaples: ['Aceite de oliva virgen extra (AOVE)', 'Avena en copos', 'Sal marina / pimienta negra', 'Ajo y cebolla base'],
+        fridgeIngredients: ['calabaza', 'garbanzos', 'salmón', 'avena'],
+        driveSync: {
+          fileName: 'planificador_familiar_drive.json',
+          webhookUrl: '',
+          lastSyncAt: null,
+          lastAction: null
+        }
+      };
+    }
+
+    let state = loadState();
+
+    function normalizeWeekMeals(rawWeek) {
+      const def = createDefaultWeek();
+      const out = {};
+      DAYS.forEach(d => {
+        const src = (rawWeek && rawWeek[d]) || def[d];
+        const srcMeals = (src && src.meals) || {};
+        out[d] = {
+          meals: {
+            breakfast: srcMeals.breakfast || def[d].meals.breakfast,
+            midmorning: srcMeals.midmorning || def[d].meals.midmorning,
+            lunch: srcMeals.lunch || def[d].meals.lunch,
+            snack: srcMeals.snack || def[d].meals.snack,
+            dinner: srcMeals.dinner || def[d].meals.dinner
+          },
+          sport: {
+            ...def[d].sport,
+            ...(src && src.sport ? src.sport : {})
+          }
+        };
+      });
+      return out;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        const base = createInitialState();
+        return {
+          ...base,
+          ...parsed,
+          pendingDriveLoadPayload: null,
+          week: normalizeWeekMeals(parsed.week),
+          driveSync: {
+            ...base.driveSync,
+            ...(parsed.driveSync || {})
+          }
+        };
+      } catch (err) {
+        console.error('Error loading state:', err);
+        return createInitialState();
+      }
+    }
+
+    function saveState() {
+      try {
+        const toSave = { ...state, pendingDriveLoadPayload: null };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+      } catch (err) {
+        console.error('Error saving state:', err);
+      }
+    }
+
+    /**
+     * Banner / Toast helper (replaces alert/confirm)
+     */
+    let bannerTimer = null;
+    function showBanner(message, type = 'success') {
+      const banner = document.getElementById('status-banner');
+      const inner = document.getElementById('status-banner-inner');
+      const text = document.getElementById('status-banner-text');
+
+      inner.className = 'rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 border shadow-sm ';
+      if (type === 'error') {
+        inner.className += 'bg-terracotta-50 text-terracotta-800 border-terracotta-200';
+      } else if (type === 'warn') {
+        inner.className += 'bg-amberwarm-50 text-amberwarm-800 border-amberwarm-200';
+      } else {
+        inner.className += 'bg-forest-50 text-forest-800 border-forest-200';
+      }
+
+      text.textContent = message;
+      banner.classList.remove('hidden');
+
+      if (bannerTimer) clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 4800);
+    }
+
+    function hideBanner() {
+      document.getElementById('status-banner').classList.add('hidden');
+    }
+
+    /**
+     * Sport intensity calculation & contextual guidance (Morning/Afternoon + Low/Medium/High)
+     */
+    function calculateAutoSportIntensity(durationMin, load) {
+      const mins = Math.max(5, Number(durationMin) || 0);
+      let loadScore = 1;
+      if (load === 'medium') loadScore = 2;
+      if (load === 'high') loadScore = 3;
+
+      let durationScore = 1;
+      if (mins >= 45 && mins <= 70) durationScore = 2;
+      if (mins > 70) durationScore = 3;
+
+      const total = loadScore + durationScore;
+      if (total >= 5) return 'high';
+      if (total >= 3) return 'medium';
+      return 'low';
+    }
+
+    function getEffectiveSportIntensity(sportCfg) {
+      if (!sportCfg) return 'low';
+      if (sportCfg.mode === 'auto') {
+        return calculateAutoSportIntensity(sportCfg.durationMin, sportCfg.load);
+      }
+      return sportCfg.intensity || 'low';
+    }
+
+    function getRecoverySnackSuggestion(sportCfg, lang) {
+      if (!sportCfg || !sportCfg.enabled) return '';
+      const intensity = getEffectiveSportIntensity(sportCfg);
+      const isMorning = sportCfg.timeOfDay === 'morning';
+
+      if (lang === 'es') {
+        if (isMorning && intensity === 'high') {
+          return 'Post-sesión matinal de alta intensidad: fruta + yogur/kéfir o avena con semillas y refuerzo de hidratos en comida.';
+        }
+        if (isMorning) {
+          return 'Post-sesión matinal: snack ligero con fruta y proteína o fibra suave, ajustando ración en almuerzo/comida.';
+        }
+        if (!isMorning && intensity === 'high') {
+          return 'Pre/post-sesión de tarde de alta intensidad: merienda con hidrato complejo + proteína, y cena ligera y digestiva para cuidar el sueño.';
+        }
+        return 'Sesión de tarde: merienda moderada y cena suave que respete el descanso nocturno y el control de colesterol.';
+      } else {
+        if (isMorning && intensity === 'high') {
+          return 'Goizeko intentsitate altuko saio-ostea: fruta + jogurta/kefirra edo oloa haziekin, eta karbohidrato-indartzea bazkarian.';
+        }
+        if (isMorning) {
+          return 'Goizeko saio-ostea: snack arina frutarekin eta proteina edo zuntz leunarekin, hamaiketako/bazkaria egokituz.';
+        }
+        if (!isMorning && intensity === 'high') {
+          return 'Arratsaldeko intentsitate altuko saioa: askaria karbohidrato konplexu + proteinarekin, eta afari arina loa zaintzeko.';
+        }
+        return 'Arratsaldeko saioa: askari neurritsua eta afari leuna gaueko atseden eta kolesterolaren kontrolerako.';
+      }
+    }
+
+    function getSportRecommendationText(sportCfg, lang) {
+      if (!sportCfg || !sportCfg.enabled) return '';
+      const intensity = getEffectiveSportIntensity(sportCfg);
+      const isMorning = sportCfg.timeOfDay === 'morning';
+
+      if (lang === 'es') {
+        const timingLine = isMorning
+          ? 'Mañana: cuida el desayuno/almuerzo previo y prioriza la recuperación energética de mediodía.'
+          : 'Tarde: ajusta la merienda previa/post-entreno y mantén una cena suave y digestiva para favorecer el descanso nocturno.';
+        const intensityLine = intensity === 'high'
+          ? 'Intensidad alta: mayor aporte de carbohidratos complejos (avena, arroz/patata/boniato, legumbre) y proteína de calidad para crecimiento y recuperación.'
+          : intensity === 'medium'
+          ? 'Intensidad media: ración equilibrada de hidratos complejos, fibra soluble y proteína repartida.'
+          : 'Intensidad baja: mantén la base antiinflamatoria, colesterol y menopausia sin exceso calórico.';
+        return `${timingLine} ${intensityLine}`;
+      } else {
+        const timingLine = isMorning
+          ? 'Goizean: zaindu aurreko gosaria/hamaiketakoa eta lehenetsi eguerdiko berreskuratze energetikoa.'
+          : 'Arratsaldean: egokitu aurreko/osteko askaria eta egin afari arina gaueko loa errazteko.';
+        const intensityLine = intensity === 'high'
+          ? 'Intentsitate altua: karbohidrato konplexu gehiago (oloa, arroza/patata/boniatoa, lekaleak) eta kalitatezko proteina hazkuntza eta berreskurapenerako.'
+          : intensity === 'medium'
+          ? 'Intentsitate ertaina: karbohidrato konplexuen anoa orekatua, zuntz disolbagarria eta proteina banatua.'
+          : 'Intentsitate baxua: mantendu oinarri antiinflamatorioa, kolesterola eta menopausia gehiegizko energiarik gabe.';
+        return `${timingLine} ${intensityLine}`;
+      }
+    }
+
+    /**
+     * Navigation & Top Controls
+     */
+    function setLanguage(lang) {
+      state.lang = lang;
+      saveState();
+      renderAll();
+    }
+
+    function switchTab(tabKey) {
+      state.activeTab = tabKey;
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openPdfSection() {
+      state.activeTab = 'settings';
+      saveState();
+      renderAll();
+      setTimeout(() => {
+        const card = document.getElementById('pdf-export-card');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+
+    function toggleMenuApproval() {
+      state.menuApproved = !state.menuApproved;
+      saveState();
+      renderAll();
+    }
+
+    function updateWeekTitle(val) {
+      state.weekTitle = val;
+      saveState();
+    }
+
+    function selectDay(day) {
+      state.selectedDay = day;
+      saveState();
+      renderPlannerSection();
+    }
+
+    function updateMealForDay(day, slot, recipeId) {
+      state.week[day].meals[slot] = recipeId;
+      saveState();
+      renderPlannerSection();
+      if (state.activeTab === 'shopping') renderShoppingSection();
+      if (state.activeTab === 'batch') renderBatchSection();
+      if (state.activeTab === 'fridge') renderFridgeAndBalanceSection();
+    }
+
+    function updateSportField(day, field, value) {
+      const sp = state.week[day].sport;
+      if (field === 'enabled') {
+        sp.enabled = Boolean(value);
+      } else if (field === 'durationMin') {
+        sp.durationMin = Math.max(5, Math.min(300, Number(value) || 30));
+      } else {
+        sp[field] = value;
+      }
+
+      if (sp.mode === 'auto') {
+        sp.intensity = calculateAutoSportIntensity(sp.durationMin, sp.load);
+      }
+
+      saveState();
+      renderPlannerSection();
+      if (state.activeTab === 'batch') renderBatchSection();
+      if (state.activeTab === 'fridge') renderFridgeAndBalanceSection();
+    }
+
+    function autoFillBalancedWeek() {
+      state.week = createDefaultWeek();
+      saveState();
+      renderAll();
+      showBanner(I18N[state.lang].toastAutoWeek, 'success');
+    }
+
+    /**
+     * Favorites management
+     */
+    function saveCurrentWeekAsFavorite() {
+      const fav = {
+        id: 'fav_' + Date.now(),
+        title: state.weekTitle.trim() || 'Semana guardada',
+        savedAt: new Date().toLocaleDateString(state.lang === 'eu' ? 'eu-ES' : 'es-ES'),
+        week: JSON.parse(JSON.stringify(state.week))
+      };
+      state.favorites.unshift(fav);
+      saveState();
+      renderSettingsSection();
+      showBanner(I18N[state.lang].toastSavedFav, 'success');
+    }
+
+    function loadFavoriteWeek(favId) {
+      const found = state.favorites.find(f => f.id === favId);
+      if (!found) return;
+      state.week = normalizeWeekMeals(found.week);
+      state.weekTitle = found.title;
+      saveState();
+      renderAll();
+      showBanner(I18N[state.lang].toastLoadedFav, 'success');
+    }
+
+    function deleteFavoriteWeek(favId) {
+      state.favorites = state.favorites.filter(f => f.id !== favId);
+      saveState();
+      renderSettingsSection();
+      showBanner(I18N[state.lang].toastDeletedFav, 'warn');
+    }
+
+    /**
+     * Recipe Importer (Photo, URL/Text, Manual)
+     */
+    function toggleImportPanel(forceState) {
+      state.importPanelOpen = typeof forceState === 'boolean' ? forceState : !state.importPanelOpen;
+      saveState();
+      renderRecipesSection();
+    }
+
+    function setImportMode(mode) {
+      state.importMode = mode;
+      saveState();
+      renderImportPanelControls();
+    }
+
+    function updateAiApiKey(val) {
+      state.aiApiKey = val.trim();
+      saveState();
+    }
+
+    function handlePhotoSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      state.selectedPhotoName = file.name;
+      saveState();
+      renderImportPanelControls();
+    }
+
+    function processRecipeImport() {
+      const t = I18N[state.lang];
+      const mode = state.importMode;
+      let newRecipe = null;
+
+      if (mode === 'manual') {
+        const nameEs = document.getElementById('manual-name-es').value.trim();
+        const nameEu = document.getElementById('manual-name-eu').value.trim();
+        const slot = document.getElementById('manual-slot-select').value;
+        const tm31 = document.getElementById('manual-tm31-input').value.trim() || '15 min · 100°C · Giro izk. · Vel. 1';
+        const rawIng = document.getElementById('manual-ing-input').value;
+        const desc = document.getElementById('manual-desc-input').value.trim();
+
+        const finalEs = nameEs || nameEu || 'Plato antiinflamatorio casero';
+        const finalEu = nameEu || nameEs || 'Etxeko plater antiinflamatorioa';
+        const ingredients = rawIng
+          .split(',')
+          .map(s => s.trim().toLowerCase())
+          .filter(Boolean);
+
+        newRecipe = {
+          id: 'custom_' + Date.now(),
+          slot: MEAL_SLOTS.includes(slot) ? slot : 'lunch',
+          name: { es: finalEs, eu: finalEu },
+          tm31,
+          ingredients: ingredients.length ? ingredients : ['verduras', 'aove'],
+          tags: ['antiinflamatorio', 'microbiota', 'tm31'],
+          benefit: {
+            es: desc || 'Alineado con crecimiento, control de colesterol y menopausia.',
+            eu: desc || 'Hazkuntza, kolesterolaren kontrola eta menopausiarekin lerrokatua.'
+          }
+        };
+      } else if (mode === 'text') {
+        const rawText = document.getElementById('recipe-url-text-input').value.trim();
+        const shortLabel = rawText
+          ? rawText.replace(/^https?:\/\//i, '').split('\n')[0].slice(0, 52)
+          : 'Receta importada desde enlace/texto';
+
+        newRecipe = {
+          id: 'imp_txt_' + Date.now(),
+          slot: 'lunch',
+          name: {
+            es: shortLabel,
+            eu: `${shortLabel} (TM31)`
+          },
+          tm31: '20 min · 100°C · Giro izk. · Vel. 1',
+          ingredients: ['verduras', 'legumbres', 'aove', 'cúrcuma'],
+          tags: ['antiinflamatorio', 'microbiota', 'tm31'],
+          benefit: {
+            es: rawText
+              ? `Importado de texto/URL: ${rawText.slice(0, 120)}`
+              : 'Receta antiinflamatoria adaptada a crecimiento, colesterol y menopausia.',
+            eu: rawText
+              ? `Testu/URLtik inportatuta: ${rawText.slice(0, 120)}`
+              : 'Hazkuntza, kolesterol eta menopausiara egokitutako errezeta antiinflamatorioa.'
+          }
+        };
+      } else {
+        const imgLabel = state.selectedPhotoName || 'Plato fotografiado';
+        newRecipe = {
+          id: 'imp_img_' + Date.now(),
+          slot: 'lunch',
+          name: {
+            es: `Receta desde foto: ${imgLabel}`,
+            eu: `Argazkitik sortutako errezeta: ${imgLabel}`
+          },
+          tm31: '18 min · 100°C · Giro izk. · Vel. 1',
+          ingredients: ['verduras', 'proteína natural', 'aove'],
+          tags: ['antiinflamatorio', 'microbiota', 'tm31'],
+          benefit: {
+            es: 'Registrada desde imagen con enfoque antiinflamatorio, microbiota y base nutricional fija.',
+            eu: 'Iruditik erregistratuta, ikuspegi antiinflamatorio, mikrobiota eta oinarri finkoaz.'
+          }
+        };
+      }
+
+      state.recipes.unshift(newRecipe);
+      state.importPanelOpen = false;
+      state.selectedPhotoName = '';
+      saveState();
+
+      document.getElementById('manual-name-es').value = '';
+      document.getElementById('manual-name-eu').value = '';
+      document.getElementById('manual-tm31-input').value = '';
+      document.getElementById('manual-ing-input').value = '';
+      document.getElementById('manual-desc-input').value = '';
+      document.getElementById('recipe-url-text-input').value = '';
+
+      renderAll();
+      showBanner(t.toastRecipeAdded, 'success');
+    }
+
+    /**
+     * Fridge Finder & Weekly Traffic Light across all 5 meals
+     */
+    function toggleFridgeIngredient(ing) {
+      const normalized = ing.toLowerCase().trim();
+      if (!normalized) return;
+      const idx = state.fridgeIngredients.indexOf(normalized);
+      if (idx >= 0) {
+        state.fridgeIngredients.splice(idx, 1);
+      } else {
+        state.fridgeIngredients.push(normalized);
+      }
+      saveState();
+      renderFridgeAndBalanceSection();
+    }
+
+    function addCustomFridgeIngredient() {
+      const input = document.getElementById('fridge-custom-input');
+      const val = (input.value || '').trim().toLowerCase();
+      if (!val) return;
+      if (!state.fridgeIngredients.includes(val)) {
+        state.fridgeIngredients.push(val);
+      }
+      input.value = '';
+      saveState();
+      renderFridgeAndBalanceSection();
+    }
+
+    function computeTrafficLight() {
+      let antiDays = 0;
+      let microDays = 0;
+      let omegaLegumeDays = 0;
+      let sportDays = 0;
+
+      DAYS.forEach(d => {
+        const dayObj = state.week[d];
+        const meals = MEAL_SLOTS.map(slot => state.recipes.find(r => r.id === dayObj.meals[slot])).filter(Boolean);
+        if (meals.some(r => r.tags.includes('antiinflamatorio'))) antiDays++;
+        if (meals.some(r => r.tags.includes('microbiota'))) microDays++;
+        if (meals.some(r => r.ingredients.some(i => ['salmón', 'caballa', 'lentejas', 'garbanzos', 'nueces', 'chía', 'sésamo'].includes(i)))) {
+          omegaLegumeDays++;
+        }
+        if (dayObj.sport && dayObj.sport.enabled) sportDays++;
+      });
+
+      const score = (n) => (n >= 5 ? 'green' : n >= 3 ? 'yellow' : 'red');
+      const m1 = score(antiDays);
+      const m2 = score(microDays);
+      const m3 = score(omegaLegumeDays);
+      const m4 = sportDays >= 2 ? 'green' : 'yellow';
+
+      const greens = [m1, m2, m3, m4].filter(c => c === 'green').length;
+      const overall = greens >= 3 ? 'good' : greens >= 1 ? 'mid' : 'low';
+
+      return {
+        overall,
+        metrics: [
+          { key: 'metricAnti', status: m1, count: `${antiDays}/7` },
+          { key: 'metricMicro', status: m2, count: `${microDays}/7` },
+          { key: 'metricOmega', status: m3, count: `${omegaLegumeDays}/7` },
+          { key: 'metricBaseSport', status: m4, count: `3/3 · ${sportDays}d` }
+        ]
+      };
+    }
+
+    /**
+     * Shopping List (All 5 meals + fixed pantry staples + preserving checked items)
+     */
+    function toggleShoppingCheck(key) {
+      state.shoppingChecked[key] = !state.shoppingChecked[key];
+      saveState();
+      renderShoppingSection();
+    }
+
+    function clearCheckedShoppingItems() {
+      state.shoppingChecked = {};
+      saveState();
+      renderShoppingSection();
+    }
+
+    function addPantryStaple() {
+      const input = document.getElementById('pantry-new-input');
+      const val = (input.value || '').trim();
+      if (!val) return;
+      if (!state.pantryStaples.some(item => item.toLowerCase() === val.toLowerCase())) {
+        state.pantryStaples.push(val);
+      }
+      input.value = '';
+      saveState();
+      renderShoppingSection();
+    }
+
+    function removePantryStaple(index) {
+      state.pantryStaples.splice(index, 1);
+      saveState();
+      renderShoppingSection();
+    }
+
+    /**
+     * Google Drive JSON Sync (Explicit Upload & Load with confirmation prompt + file export/import)
+     */
+    function buildSyncPayload() {
+      return {
+        app: 'FamiliarenMenuOsasungarria',
+        schemaVersion: 5,
+        updatedAt: new Date().toISOString(),
+        fixedNutritionalBaseline: ['growth', 'cholesterol', 'menopause'],
+        state: {
+          lang: state.lang,
+          weekTitle: state.weekTitle,
+          menuApproved: state.menuApproved,
+          week: state.week,
+          recipes: state.recipes,
+          favorites: state.favorites,
+          shoppingChecked: state.shoppingChecked,
+          pantryStaples: state.pantryStaples,
+          fridgeIngredients: state.fridgeIngredients
+        }
+      };
+    }
+
+    function validateAndApplyPayload(payload) {
+      const data = payload && payload.state ? payload.state : payload;
+      if (!data || typeof data !== 'object') return false;
+      if (!data.week || typeof data.week !== 'object') return false;
+
+      if (data.lang === 'es' || data.lang === 'eu') state.lang = data.lang;
+      if (typeof data.weekTitle === 'string') state.weekTitle = data.weekTitle;
+      if (typeof data.menuApproved === 'boolean') state.menuApproved = data.menuApproved;
+      state.week = normalizeWeekMeals(data.week);
+      if (Array.isArray(data.recipes) && data.recipes.length > 0) {
+        state.recipes = data.recipes;
+      }
+      if (Array.isArray(data.favorites)) state.favorites = data.favorites;
+      if (data.shoppingChecked && typeof data.shoppingChecked === 'object') {
+        state.shoppingChecked = data.shoppingChecked;
+      }
+      if (Array.isArray(data.pantryStaples)) state.pantryStaples = data.pantryStaples;
+      if (Array.isArray(data.fridgeIngredients)) state.fridgeIngredients = data.fridgeIngredients;
+      return true;
+    }
+
+    async function uploadJsonToGoogleDrive() {
+      const t = I18N[state.lang];
+      const payload = buildSyncPayload();
+      const jsonStr = JSON.stringify(payload, null, 2);
+
+      try {
+        localStorage.setItem(DRIVE_JSON_STORE_KEY, jsonStr);
+        if (state.driveSync.webhookUrl) {
+          await fetch(state.driveSync.webhookUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'upload',
+              fileName: state.driveSync.fileName,
+              payload
+            })
+          });
+        }
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = state.driveSync.fileName || 'planificador_familiar_drive.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        state.driveSync.lastSyncAt = new Date().toLocaleString(state.lang === 'eu' ? 'eu-ES' : 'es-ES');
+        state.driveSync.lastAction = state.lang === 'es' ? 'Subido a Drive (.json)' : 'Drive-ra igota (.json)';
+        saveState();
+        renderSettingsSection();
+        showBanner(t.toastDriveUploaded, 'success');
+      } catch (err) {
+        console.error('Drive upload error:', err);
+        showBanner(t.toastJsonError, 'error');
+      }
+    }
+
+    async function loadJsonFromGoogleDrive() {
+      const t = I18N[state.lang];
+      try {
+        let candidate = null;
+        if (state.driveSync.webhookUrl) {
+          const resp = await fetch(state.driveSync.webhookUrl);
+          if (resp.ok) {
+            candidate = await resp.json();
+          }
+        }
+        if (!candidate) {
+          const stored = localStorage.getItem(DRIVE_JSON_STORE_KEY);
+          if (stored) {
+            candidate = JSON.parse(stored);
+          }
+        }
+
+        if (!candidate) {
+          const picker = document.getElementById('import-json-file-input');
+          if (picker) picker.click();
+          showBanner(t.toastDriveEmpty, 'warn');
+          return;
+        }
+
+        state.pendingDriveLoadPayload = candidate;
+        renderSettingsSection();
+      } catch (err) {
+        console.error('Drive load error:', err);
+        showBanner(t.toastJsonError, 'error');
+      }
+    }
+
+    function confirmPendingDriveLoad() {
+      const t = I18N[state.lang];
+      if (!state.pendingDriveLoadPayload) return;
+
+      try {
+        localStorage.setItem(`${DRIVE_JSON_STORE_KEY}_pre_load_backup`, JSON.stringify(buildSyncPayload()));
+      } catch (e) {
+        console.error('Backup before load error:', e);
+      }
+
+      const ok = validateAndApplyPayload(state.pendingDriveLoadPayload);
+      state.pendingDriveLoadPayload = null;
+      if (!ok) {
+        renderSettingsSection();
+        showBanner(t.toastJsonError, 'error');
+        return;
+      }
+
+      state.driveSync.lastSyncAt = new Date().toLocaleString(state.lang === 'eu' ? 'eu-ES' : 'es-ES');
+      state.driveSync.lastAction = state.lang === 'es' ? 'Cargado desde Drive' : 'Drive-tik kargatuta';
+      saveState();
+      renderAll();
+      showBanner(t.toastDriveLoaded, 'success');
+    }
+
+    function cancelPendingDriveLoad() {
+      state.pendingDriveLoadPayload = null;
+      renderSettingsSection();
+    }
+
+    function updateDriveFileName(val) {
+      state.driveSync.fileName = val.trim() || 'planificador_familiar_drive.json';
+      saveState();
+    }
+
+    function updateDriveWebhook(val) {
+      state.driveSync.webhookUrl = val.trim();
+      saveState();
+    }
+
+    function downloadStateJson() {
+      const payload = buildSyncPayload();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = state.driveSync.fileName || 'planificador_familiar_drive.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showBanner(I18N[state.lang].toastJsonExported, 'success');
+    }
+
+    function handleJsonFileImport(event) {
+      const t = I18N[state.lang];
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          if (!parsed || typeof parsed !== 'object' || !parsed.week) {
+            showBanner(t.toastJsonError, 'error');
+            return;
+          }
+          state.pendingDriveLoadPayload = parsed;
+          renderSettingsSection();
+        } catch (err) {
+          console.error('JSON import error:', err);
+          showBanner(t.toastJsonError, 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function setPdfOrientation(orientation) {
+      state.pdfOrientation = orientation === 'landscape' ? 'landscape' : 'portrait';
+      document.body.classList.toggle('pdf-landscape', state.pdfOrientation === 'landscape');
+      saveState();
+      renderSettingsSection();
+    }
+
+    /**
+     * Rendering Functions
+     */
+    function renderAll() {
+      renderHeaderAndTabs();
+      document.querySelectorAll('.tab-section').forEach(sec => {
+        sec.classList.toggle('hidden', sec.id !== `section-${state.activeTab}`);
+      });
+
+      if (state.activeTab === 'planner') renderPlannerSection();
+      if (state.activeTab === 'recipes') renderRecipesSection();
+      if (state.activeTab === 'batch') renderBatchSection();
+      if (state.activeTab === 'fridge') renderFridgeAndBalanceSection();
+      if (state.activeTab === 'shopping') renderShoppingSection();
+      if (state.activeTab === 'settings') renderSettingsSection();
+    }
+
+    function renderHeaderAndTabs() {
+      const t = I18N[state.lang];
+      document.documentElement.lang = state.lang;
+      document.getElementById('app-title').textContent = t.appTitle;
+      document.getElementById('app-subtitle').textContent = t.appSubtitle;
+      document.getElementById('btn-quick-pdf').textContent = t.quickPdf;
+      document.getElementById('footer-text').textContent = t.footerText;
+      document.getElementById('footer-storage-note').textContent = t.storageNote;
+
+      const approveBtn = document.getElementById('btn-approve-menu');
+      approveBtn.textContent = state.menuApproved ? t.approveOn : t.approveOff;
+      approveBtn.className = state.menuApproved
+        ? 'px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 shadow-sm whitespace-nowrap bg-forest-600 text-white border-forest-700'
+        : 'px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 shadow-sm whitespace-nowrap bg-amberwarm-100 text-amberwarm-800 border-amberwarm-200';
+
+      const esBtn = document.getElementById('lang-es');
+      const euBtn = document.getElementById('lang-eu');
+      esBtn.className = state.lang === 'es'
+        ? 'px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap bg-forest-600 text-white shadow-sm'
+        : 'px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap text-slate-700 hover:bg-white/70';
+      euBtn.className = state.lang === 'eu'
+        ? 'px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap bg-forest-600 text-white shadow-sm'
+        : 'px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap text-slate-700 hover:bg-white/70';
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const key = btn.getAttribute('data-tab');
+        btn.textContent = t.tabs[key] || key;
+        const active = key === state.activeTab;
+        btn.className = active
+          ? 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition shrink-0 bg-forest-600 text-white shadow-sm'
+          : 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition shrink-0 bg-cream-100 hover:bg-stone-200 text-slate-800 border border-stone-200';
+      });
+    }
+
+    function renderPlannerSection() {
+      const t = I18N[state.lang];
+      document.getElementById('week-title-label').textContent = t.weekTitleLabel;
+      document.getElementById('week-title-input').value = state.weekTitle;
+      document.getElementById('fixed-baseline-chip').textContent = t.fixedBaselineChip;
+      document.getElementById('btn-save-favorite').textContent = t.saveFavorite;
+      document.getElementById('btn-auto-balance').textContent = t.autoBalance;
+      document.getElementById('day-selector-hint').textContent = t.daySelectorHint;
+      document.getElementById('week-overview-title').textContent = t.weekOverviewTitle;
+      document.getElementById('week-overview-subtitle').textContent = t.weekOverviewSubtitle;
+
+      const pillsWrap = document.getElementById('day-pills');
+      pillsWrap.innerHTML = DAYS.map(day => {
+        const active = day === state.selectedDay;
+        const hasSport = Boolean(state.week[day].sport && state.week[day].sport.enabled);
+        return `
+          <button
+            type="button"
+            onclick="selectDay('${day}')"
+            class="px-3 py-2.5 rounded-xl text-left border transition flex items-center justify-between gap-2 ${
+              active
+                ? 'bg-forest-600 text-white border-forest-700 shadow-sm'
+                : 'bg-cream-50 hover:bg-cream-100 text-slate-800 border-stone-200'
+            }"
+          >
+            <span class="text-xs sm:text-sm font-bold truncate">${t.days[day]}</span>
+            ${hasSport ? `<span class="text-[11px] font-extrabold px-1.5 py-0.5 rounded-md shrink-0 ${active ? 'bg-white/20 text-white' : 'bg-terracotta-100 text-terracotta-800'}">⚡</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      const day = state.selectedDay;
+      const dayObj = state.week[day];
+      const sp = dayObj.sport;
+      const effIntensity = getEffectiveSportIntensity(sp);
+      const sportAdvice = getSportRecommendationText(sp, state.lang);
+      const recoverySnack = getRecoverySnackSuggestion(sp, state.lang);
+
+      const intensityLabels = {
+        low: t.low,
+        medium: t.medium,
+        high: t.high
+      };
+
+      const recipeOptionsHtml = (selectedId) => state.recipes.map(r => {
+        const title = r.name[state.lang] || r.name.es;
+        const sel = r.id === selectedId ? 'selected' : '';
+        return `<option value="${r.id}" ${sel}>${title}</option>`;
+      }).join('');
+
+      const activeCard = document.getElementById('active-day-card');
+      activeCard.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-3">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">${t.days[day]}</h2>
+            ${
+              sp.enabled
+                ? `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-terracotta-100 text-terracotta-800 border border-terracotta-200">⚡ ${sp.timeOfDay === 'morning' ? t.morningLabel : t.afternoonLabel} · ${intensityLabels[effIntensity]}</span>`
+                : ''
+            }
+          </div>
+          <span class="text-xs font-semibold text-forest-800 bg-forest-50 px-3 py-1 rounded-full border border-forest-200">${t.fixedBaselineChip}</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          ${MEAL_SLOTS.map(slot => {
+            const rec = state.recipes.find(r => r.id === dayObj.meals[slot]) || state.recipes[0];
+            const benefitText = rec ? (rec.benefit[state.lang] || rec.benefit.es) : '';
+            const tm31Text = rec ? rec.tm31 : '';
+            return `
+              <div class="rounded-2xl border border-stone-200 bg-cream-50/70 p-4 space-y-2.5 flex flex-col justify-between">
+                <div class="space-y-2">
+                  <label for="meal-select-${day}-${slot}" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700">${t.meals[slot]}</label>
+                  <select
+                    id="meal-select-${day}-${slot}"
+                    onchange="updateMealForDay('${day}', '${slot}', this.value)"
+                    class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-forest-600"
+                  >
+                    ${recipeOptionsHtml(dayObj.meals[slot])}
+                  </select>
+                  <p class="text-xs text-slate-600 leading-relaxed">${benefitText}</p>
+                </div>
+                <p class="text-[11px] font-semibold text-forest-800 bg-white px-2.5 py-1.5 rounded-lg border border-stone-200">
+                  ${t.tm31Label}: ${tm31Text}
+                </p>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="rounded-2xl border border-terracotta-200 bg-terracotta-50/50 p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">${t.sportHeading}</h3>
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                ${sp.enabled ? 'checked' : ''}
+                onchange="updateSportField('${day}', 'enabled', this.checked)"
+                class="w-4 h-4 rounded accent-terracotta-700"
+              />
+              <span class="text-xs sm:text-sm font-bold text-slate-900">${t.sportEnabledLabel}</span>
+            </label>
+          </div>
+
+          ${
+            !sp.enabled
+              ? `<p class="text-xs sm:text-sm text-slate-600">${t.sportNoSportNote}</p>`
+              : `
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div class="rounded-xl bg-white border border-stone-200 p-3.5 space-y-2">
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-slate-600">${t.timeOfDayLabel}</p>
+                    <div class="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onclick="updateSportField('${day}', 'timeOfDay', 'morning')"
+                        class="px-2.5 py-2 rounded-xl text-xs font-bold border transition ${
+                          sp.timeOfDay === 'morning'
+                            ? 'bg-amberwarm-100 text-amberwarm-800 border-amberwarm-700'
+                            : 'bg-cream-50 text-slate-700 border-stone-200'
+                        }"
+                      >
+                        ${t.morningLabel}
+                      </button>
+                      <button
+                        type="button"
+                        onclick="updateSportField('${day}', 'timeOfDay', 'afternoon')"
+                        class="px-2.5 py-2 rounded-xl text-xs font-bold border transition ${
+                          sp.timeOfDay === 'afternoon'
+                            ? 'bg-terracotta-100 text-terracotta-800 border-terracotta-700'
+                            : 'bg-cream-50 text-slate-700 border-stone-200'
+                        }"
+                      >
+                        ${t.afternoonLabel}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="rounded-xl bg-white border border-stone-200 p-3.5 space-y-2">
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-slate-600">${t.intensityModeLabel}</p>
+                    <div class="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onclick="updateSportField('${day}', 'mode', 'direct')"
+                        class="px-2.5 py-2 rounded-xl text-xs font-bold border transition ${
+                          sp.mode === 'direct'
+                            ? 'bg-forest-600 text-white border-forest-700'
+                            : 'bg-cream-50 text-slate-700 border-stone-200'
+                        }"
+                      >
+                        ${t.modeDirect}
+                      </button>
+                      <button
+                        type="button"
+                        onclick="updateSportField('${day}', 'mode', 'auto')"
+                        class="px-2.5 py-2 rounded-xl text-xs font-bold border transition ${
+                          sp.mode === 'auto'
+                            ? 'bg-forest-600 text-white border-forest-700'
+                            : 'bg-cream-50 text-slate-700 border-stone-200'
+                        }"
+                      >
+                        ${t.modeAuto}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="rounded-xl bg-white border border-stone-200 p-3.5 space-y-2">
+                    <div class="flex items-center justify-between gap-1">
+                      <p class="text-xs font-extrabold uppercase tracking-wider text-slate-600">${t.intensityLabel}</p>
+                      ${sp.mode === 'auto' ? `<span class="text-[11px] font-bold text-forest-800">${t.autoCalculatedTag}</span>` : ''}
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5">
+                      ${['low', 'medium', 'high'].map(lvl => {
+                        const activeLvl = effIntensity === lvl;
+                        return `
+                          <button
+                            type="button"
+                            ${sp.mode === 'auto' ? 'disabled' : ''}
+                            onclick="updateSportField('${day}', 'intensity', '${lvl}')"
+                            class="px-2 py-2 rounded-xl text-xs font-bold border transition ${
+                              activeLvl
+                                ? 'bg-forest-600 text-white border-forest-700'
+                                : 'bg-cream-50 text-slate-700 border-stone-200'
+                            } ${sp.mode === 'auto' ? 'opacity-90 cursor-default' : ''}"
+                          >
+                            ${intensityLabels[lvl]}
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                </div>
+
+                ${
+                  sp.mode === 'auto'
+                    ? `
+                      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 rounded-xl bg-white border border-stone-200 p-3.5">
+                        <div>
+                          <label for="sport-duration-${day}" class="block text-xs font-bold text-slate-800 mb-1">
+                            ${t.durationMinLabel}: <span class="text-forest-800 font-extrabold">${sp.durationMin} min</span>
+                          </label>
+                          <input
+                            id="sport-duration-${day}"
+                            type="range"
+                            min="15"
+                            max="150"
+                            step="5"
+                            value="${sp.durationMin}"
+                            oninput="updateSportField('${day}', 'durationMin', this.value)"
+                            class="w-full accent-forest-600"
+                          />
+                        </div>
+                        <div>
+                          <label for="sport-load-${day}" class="block text-xs font-bold text-slate-800 mb-1">${t.perceivedLoadLabel}</label>
+                          <select
+                            id="sport-load-${day}"
+                            onchange="updateSportField('${day}', 'load', this.value)"
+                            class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-cream-50 text-xs sm:text-sm font-semibold text-slate-900"
+                          >
+                            <option value="low" ${sp.load === 'low' ? 'selected' : ''}>${t.loadLow}</option>
+                            <option value="medium" ${sp.load === 'medium' ? 'selected' : ''}>${t.loadMedium}</option>
+                            <option value="high" ${sp.load === 'high' ? 'selected' : ''}>${t.loadHigh}</option>
+                          </select>
+                        </div>
+                      </div>
+                    `
+                    : ''
+                }
+
+                <div class="rounded-xl bg-white border border-terracotta-200 p-3.5 space-y-1.5">
+                  <p class="text-xs font-extrabold text-terracotta-800">${t.sportRecTitle}</p>
+                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${sportAdvice}</p>
+                  <p class="text-xs font-bold text-forest-900 bg-forest-50 px-3 py-2 rounded-lg border border-forest-200">
+                    ${t.recoverySnackPrefix} ${recoverySnack}
+                  </p>
+                </div>
+              `
+          }
+        </div>
+      `;
+
+      const overviewGrid = document.getElementById('week-overview-grid');
+      overviewGrid.innerHTML = DAYS.map(d => {
+        const dObj = state.week[d];
+        const spObj = dObj.sport;
+        const intVal = getEffectiveSportIntensity(spObj);
+        const isSelected = d === state.selectedDay;
+
+        return `
+          <button
+            type="button"
+            onclick="selectDay('${d}')"
+            class="text-left rounded-2xl border p-3 transition flex flex-col justify-between gap-2 ${
+              isSelected
+                ? 'border-forest-600 bg-forest-50/40 ring-2 ring-forest-600/20'
+                : 'border-stone-200 bg-cream-50/50 hover:bg-cream-100'
+            }"
+          >
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-900">${t.days[d]}</span>
+                ${
+                  spObj.enabled
+                    ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-terracotta-100 text-terracotta-800">⚡ ${spObj.timeOfDay === 'morning' ? 'Mañ' : 'Tar'}·${intensityLabels[intVal].split(' ')[0]}</span>`
+                    : ''
+                }
+              </div>
+              ${MEAL_SLOTS.map(slot => {
+                const rec = state.recipes.find(r => r.id === dObj.meals[slot]);
+                const rName = rec ? (rec.name[state.lang] || rec.name.es) : '';
+                return `
+                  <div class="border-t border-stone-200/70 pt-1">
+                    <p class="text-[10px] font-bold text-slate-500">${t.mealsShort[slot]}</p>
+                    <p class="text-[11px] font-semibold text-slate-900 truncate">${rName}</p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderRecipesSection() {
+      const t = I18N[state.lang];
+      document.getElementById('recipe-search-input').placeholder = t.recipeSearchPlaceholder;
+      document.getElementById('btn-toggle-import-panel').textContent = t.toggleImportBtn;
+
+      const slotSelect = document.getElementById('recipe-slot-filter');
+      const prevFilter = slotSelect.value || 'all';
+      slotSelect.innerHTML = `
+        <option value="all" ${prevFilter === 'all' ? 'selected' : ''}>${t.allSlotsOption}</option>
+        ${MEAL_SLOTS.map(sl => `<option value="${sl}" ${prevFilter === sl ? 'selected' : ''}>${t.meals[sl]}</option>`).join('')}
+      `;
+
+      const manualSlotSel = document.getElementById('manual-slot-select');
+      if (manualSlotSel) {
+        manualSlotSel.innerHTML = MEAL_SLOTS.map(sl => `<option value="${sl}">${t.meals[sl]}</option>`).join('');
+      }
+
+      const panel = document.getElementById('recipe-import-panel');
+      panel.classList.toggle('hidden', !state.importPanelOpen);
+      renderImportPanelControls();
+
+      const q = (document.getElementById('recipe-search-input').value || '').trim().toLowerCase();
+      const slotFilter = slotSelect.value;
+
+      const filtered = state.recipes.filter(r => {
+        if (slotFilter !== 'all' && r.slot !== slotFilter) return false;
+        if (!q) return true;
+        const nameMatch = (r.name.es + ' ' + r.name.eu).toLowerCase().includes(q);
+        const benefitMatch = (r.benefit.es + ' ' + r.benefit.eu).toLowerCase().includes(q);
+        const ingMatch = r.ingredients.join(' ').toLowerCase().includes(q);
+        return nameMatch || benefitMatch || ingMatch;
+      });
+
+      const grid = document.getElementById('recipes-grid');
+      grid.innerHTML = filtered.map(r => {
+        const title = r.name[state.lang] || r.name.es;
+        const benefit = r.benefit[state.lang] || r.benefit.es;
+        const slotLabel = t.meals[r.slot] || r.slot;
+        return `
+          <article class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-3">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-forest-50 text-forest-800 border border-forest-200">${slotLabel}</span>
+                <span class="text-[11px] font-semibold text-slate-500">TM31</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">${title}</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">${benefit}</p>
+              <p class="text-[11px] font-semibold text-slate-700 bg-cream-50 p-2.5 rounded-xl border border-stone-200">
+                <span class="font-extrabold text-forest-800">${t.tm31Label}:</span> ${r.tm31}
+              </p>
+            </div>
+            <div class="pt-2 border-t border-stone-100">
+              <p class="text-[11px] font-bold text-slate-500 mb-1">${t.ingredientsLabel}</p>
+              <div class="flex flex-wrap gap-1.5">
+                ${r.ingredients.map(ing => `<span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-cream-100 text-slate-800">${ing}</span>`).join('')}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderImportPanelControls() {
+      const t = I18N[state.lang];
+      document.getElementById('import-panel-title').textContent = t.importTitle;
+      document.getElementById('import-panel-desc').textContent = t.importDesc;
+      document.getElementById('mode-btn-photo').textContent = t.modePhoto;
+      document.getElementById('mode-btn-text').textContent = t.modeText;
+      document.getElementById('mode-btn-manual').textContent = t.modeManual;
+      document.getElementById('label-ai-key').textContent = t.aiKeyLabel;
+      document.getElementById('ai-api-key-input').value = state.aiApiKey;
+      document.getElementById('ai-key-hint').textContent = t.aiKeyHint;
+      document.getElementById('label-photo-file').textContent = t.photoFileLabel;
+      document.getElementById('photo-preview-name').textContent = state.selectedPhotoName
+        ? `${t.photoSelectedPrefix} ${state.selectedPhotoName}`
+        : '';
+      document.getElementById('label-url-text').textContent = t.urlTextLabel;
+      document.getElementById('recipe-url-text-input').placeholder = t.urlTextPlaceholder;
+      document.getElementById('label-manual-es').textContent = t.manualNameEs;
+      document.getElementById('label-manual-eu').textContent = t.manualNameEu;
+      document.getElementById('label-manual-slot').textContent = t.manualSlot;
+      document.getElementById('label-manual-tm31').textContent = t.manualTm31;
+      document.getElementById('label-manual-ing').textContent = t.manualIng;
+      document.getElementById('label-manual-desc').textContent = t.manualDesc;
+      document.getElementById('btn-cancel-import').textContent = t.cancelBtn;
+      document.getElementById('btn-submit-import').textContent = t.saveRecipeBtn;
+
+      document.querySelectorAll('.import-mode-btn').forEach(btn => {
+        const isCurrent =
+          (btn.id === 'mode-btn-photo' && state.importMode === 'photo') ||
+          (btn.id === 'mode-btn-text' && state.importMode === 'text') ||
+          (btn.id === 'mode-btn-manual' && state.importMode === 'manual');
+        btn.className = isCurrent
+          ? 'import-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-forest-600 text-white shadow-sm'
+          : 'import-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-700 hover:bg-white/70';
+      });
+
+      document.getElementById('import-mode-photo').classList.toggle('hidden', state.importMode !== 'photo');
+      document.getElementById('import-mode-text').classList.toggle('hidden', state.importMode !== 'text');
+      document.getElementById('import-mode-manual').classList.toggle('hidden', state.importMode !== 'manual');
+    }
+
+    function renderBatchSection() {
+      const t = I18N[state.lang];
+      document.getElementById('batch-title').textContent = t.batchTitle;
+      document.getElementById('batch-desc').textContent = t.batchDesc;
+
+      const activeSportDays = DAYS.filter(d => state.week[d].sport && state.week[d].sport.enabled);
+      const sportNames = activeSportDays.map(d => {
+        const sp = state.week[d].sport;
+        const slotShort = sp.timeOfDay === 'morning' ? (state.lang === 'es' ? 'mañana' : 'goiza') : (state.lang === 'es' ? 'tarde' : 'arratsaldea');
+        return `${t.days[d]} (${slotShort})`;
+      });
+
+      document.getElementById('batch-sport-summary-badge').textContent =
+        `${t.batchSportBadgePrefix} ${sportNames.length ? sportNames.join(', ') : (state.lang === 'es' ? 'Ninguno' : 'Bat ere ez')}`;
+
+      const steps = state.lang === 'es'
+        ? [
+            {
+              n: '1',
+              title: 'Desayunos, almuerzos y meriendas base (avena, hummus, compota)',
+              detail: 'Prepara avena/cremas y hummus en TM31 para resolver desayunos, almuerzos y meriendas o snacks de recuperación sin prisas entre semana.'
+            },
+            {
+              n: '2',
+              title: 'Crema templada de calabaza, cúrcuma y jengibre + garbanzos crujientes (TM31)',
+              detail: 'Cocina y tritura la crema con jengibre y cúrcuma en TM31, y ten listos garbanzos crujientes y semillas para dar textura y energía en días de deporte.'
+            },
+            {
+              n: '3',
+              title: 'Legumbres, cereales y bases ligeras para cenas (TM31)',
+              detail: 'Adelanta lentejas/quinoa y parmentier suave de puerro/patata para cenas ligeras y digestivas, especialmente en días con deporte por la tarde.'
+            }
+          ]
+        : [
+            {
+              n: '1',
+              title: 'Gosari, hamaiketako eta askari oinarriak (oloa, hummusa, konpota)',
+              detail: 'Prestatu olo-oinarriak eta hummusa TM31n astegunetan gosariak, hamaiketakoak eta berreskuratze-snackak azkar osatzeko.'
+            },
+            {
+              n: '2',
+              title: 'Kalabaza, kurkuma eta jengibre krema epela + garbantzu kurruskariak (TM31)',
+              detail: 'Egosi eta birrindu krema jengibre eta kurkumarekin TM31n, eta garbantzu kurruskariak eta haziak eduki prest kirol-egunetarako.'
+            },
+            {
+              n: '3',
+              title: 'Lekaleak, zerealak eta afarietarako oinarri arinak (TM31)',
+              detail: 'Aurreratu dilistak/kinoa eta porru/patata parmentier leuna, afari arin eta erraz digeritzekoetarako (batez ere arratsaldeko kirolarekin).'
+            }
+          ];
+
+      document.getElementById('batch-steps-list').innerHTML = steps.map(s => `
+        <div class="rounded-2xl border border-stone-200 bg-cream-50/70 p-4 flex items-start gap-3.5">
+          <span class="w-8 h-8 rounded-xl bg-forest-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0">${s.n}</span>
+          <div class="space-y-1">
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">${s.title}</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${s.detail}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderFridgeAndBalanceSection() {
+      const t = I18N[state.lang];
+      document.getElementById('traffic-title').textContent = t.trafficTitle;
+      document.getElementById('traffic-subtitle').textContent = t.trafficSubtitle;
+      document.getElementById('fridge-title').textContent = t.fridgeTitle;
+      document.getElementById('fridge-desc').textContent = t.fridgeDesc;
+      document.getElementById('fridge-custom-input').placeholder = t.fridgeInputPlaceholder;
+      document.getElementById('btn-add-fridge').textContent = t.addBtn;
+      document.getElementById('fridge-quick-chips-label').textContent = t.quickChipsLabel;
+      document.getElementById('fridge-matches-heading').textContent = t.matchesHeading;
+
+      const tl = computeTrafficLight();
+      const overallBadge = document.getElementById('traffic-overall-badge');
+      if (tl.overall === 'good') {
+        overallBadge.textContent = t.trafficGood;
+        overallBadge.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold border bg-forest-50 text-forest-800 border-forest-200';
+      } else if (tl.overall === 'mid') {
+        overallBadge.textContent = t.trafficMid;
+        overallBadge.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold border bg-amberwarm-50 text-amberwarm-800 border-amberwarm-200';
+      } else {
+        overallBadge.textContent = t.trafficLow;
+        overallBadge.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold border bg-terracotta-50 text-terracotta-800 border-terracotta-200';
+      }
+
+      const dotMap = { green: '🟢', yellow: '🟡', red: '🟠' };
+
+      document.getElementById('traffic-metrics-grid').innerHTML = tl.metrics.map(m => `
+        <div class="rounded-2xl border border-stone-200 bg-cream-50/70 p-3.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-extrabold text-slate-900 truncate">${t[m.key]}</p>
+            <p class="text-[11px] font-semibold text-slate-500 mt-0.5">${m.count}</p>
+          </div>
+          <span class="text-lg shrink-0">${dotMap[m.status]}</span>
+        </div>
+      `).join('');
+
+      const commonChips = Array.from(new Set([
+        ...state.fridgeIngredients,
+        'calabaza', 'garbanzos', 'salmón', 'avena', 'lentejas', 'manzana', 'nueces', 'caballa'
+      ]));
+
+      document.getElementById('fridge-quick-chips').innerHTML = commonChips.map(ing => {
+        const selected = state.fridgeIngredients.includes(ing);
+        return `
+          <button
+            type="button"
+            onclick="toggleFridgeIngredient('${ing}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+              selected
+                ? 'bg-forest-600 text-white border-forest-700 shadow-sm'
+                : 'bg-cream-50 hover:bg-cream-100 text-slate-800 border-stone-200'
+            }"
+          >
+            ${selected ? '✓ ' : ''}${ing}
+          </button>
+        `;
+      }).join('');
+
+      const scoredRecipes = state.recipes
+        .map(r => {
+          const matched = r.ingredients.filter(i =>
+            state.fridgeIngredients.some(f => i.toLowerCase().includes(f) || f.includes(i.toLowerCase()))
+          );
+          return { recipe: r, matched };
+        })
+        .sort((a, b) => b.matched.length - a.matched.length);
+
+      document.getElementById('fridge-matches-grid').innerHTML = scoredRecipes.map(({ recipe, matched }) => {
+        const title = recipe.name[state.lang] || recipe.name.es;
+        return `
+          <div class="rounded-2xl border border-stone-200 bg-cream-50/60 p-4 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${
+                matched.length > 0 ? 'bg-forest-100 text-forest-800' : 'bg-stone-200 text-slate-700'
+              }">${t.matchedPrefix} ${matched.length}/${recipe.ingredients.length}</span>
+              <span class="text-[11px] font-semibold text-slate-500">${t.mealsShort[recipe.slot]}</span>
+            </div>
+            <h4 class="text-sm font-extrabold text-slate-900">${title}</h4>
+            <p class="text-xs text-slate-600">${matched.length ? matched.join(', ') : recipe.ingredients.join(', ')}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderShoppingSection() {
+      const t = I18N[state.lang];
+      document.getElementById('shopping-title').textContent = t.shoppingTitle;
+      document.getElementById('shopping-desc').textContent = t.shoppingDesc;
+      document.getElementById('btn-clear-checked').textContent = t.clearCheckedBtn;
+      document.getElementById('shopping-weekly-heading').textContent = t.weeklyIngredientsTitle;
+      document.getElementById('shopping-pantry-heading').textContent = t.pantryTitle;
+      document.getElementById('shopping-pantry-badge').textContent = t.pantryBadge;
+      document.getElementById('pantry-new-input').placeholder = t.pantryInputPlaceholder;
+      document.getElementById('btn-add-pantry').textContent = t.addBtn;
+
+      const approveShopBtn = document.getElementById('btn-approve-shopping');
+      approveShopBtn.textContent = state.menuApproved ? t.approveOn : t.approveOff;
+      approveShopBtn.className = state.menuApproved
+        ? 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition whitespace-nowrap bg-forest-600 text-white border-forest-700'
+        : 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition whitespace-nowrap bg-amberwarm-100 text-amberwarm-800 border-amberwarm-200';
+
+      const banner = document.getElementById('shopping-approval-banner');
+      banner.textContent = state.menuApproved ? t.shoppingApprovedBanner : t.shoppingUnapprovedBanner;
+      banner.className = state.menuApproved
+        ? 'rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold border bg-forest-50 text-forest-800 border-forest-200'
+        : 'rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold border bg-amberwarm-50 text-amberwarm-800 border-amberwarm-200';
+
+      const ingCounts = {};
+      DAYS.forEach(d => {
+        MEAL_SLOTS.forEach(slot => {
+          const rec = state.recipes.find(r => r.id === state.week[d].meals[slot]);
+          if (rec) {
+            rec.ingredients.forEach(ing => {
+              const key = ing.trim().toLowerCase();
+              ingCounts[key] = (ingCounts[key] || 0) + 1;
+            });
+          }
+        });
+      });
+
+      const weeklyListEl = document.getElementById('shopping-weekly-list');
+      const entries = Object.entries(ingCounts);
+      weeklyListEl.innerHTML = entries.map(([ing, count]) => {
+        const checkKey = `week_${ing}`;
+        const checked = Boolean(state.shoppingChecked[checkKey]);
+        return `
+          <label class="rounded-xl border p-3 flex items-center justify-between gap-2 cursor-pointer transition ${
+            checked ? 'bg-cream-100 border-stone-200 opacity-75' : 'bg-white border-stone-200 hover:border-forest-600'
+          }">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <input
+                type="checkbox"
+                ${checked ? 'checked' : ''}
+                onchange="toggleShoppingCheck('${checkKey}')"
+                class="w-4 h-4 rounded accent-forest-600 shrink-0"
+              />
+              <span class="text-xs sm:text-sm font-bold text-slate-900 truncate ${checked ? 'line-through text-slate-500' : ''}">${ing}</span>
+            </div>
+            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-cream-100 text-slate-700 shrink-0">×${count}</span>
+          </label>
+        `;
+      }).join('');
+
+      const pantryListEl = document.getElementById('shopping-pantry-list');
+      pantryListEl.innerHTML = state.pantryStaples.map((item, idx) => {
+        const checkKey = `pantry_${item.toLowerCase()}`;
+        const checked = Boolean(state.shoppingChecked[checkKey]);
+        return `
+          <div class="rounded-xl border border-stone-200 bg-cream-50/70 p-2.5 flex items-center justify-between gap-2">
+            <label class="flex items-center gap-2.5 cursor-pointer min-w-0 flex-1">
+              <input
+                type="checkbox"
+                ${checked ? 'checked' : ''}
+                onchange="toggleShoppingCheck('${checkKey}')"
+                class="w-4 h-4 rounded accent-forest-600 shrink-0"
+              />
+              <span class="text-xs sm:text-sm font-semibold text-slate-800 truncate ${checked ? 'line-through text-slate-500' : ''}">${item}</span>
+            </label>
+            <button
+              type="button"
+              onclick="removePantryStaple(${idx})"
+              class="text-xs font-bold text-slate-500 hover:text-terracotta-700 px-1.5"
+            >✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSettingsSection() {
+      const t = I18N[state.lang];
+
+      document.getElementById('baseline-settings-title').textContent = t.baselineSettingsTitle;
+      document.getElementById('baseline-settings-desc').textContent = t.baselineSettingsDesc;
+      document.getElementById('baseline-always-active-pill').textContent = t.baselineAlwaysActivePill;
+      document.getElementById('pillar-growth-title').textContent = t.pillarGrowthTitle;
+      document.getElementById('pillar-growth-desc').textContent = t.pillarGrowthDesc;
+      document.getElementById('pillar-cholesterol-title').textContent = t.pillarCholesterolTitle;
+      document.getElementById('pillar-cholesterol-desc').textContent = t.pillarCholesterolDesc;
+      document.getElementById('pillar-menopause-title').textContent = t.pillarMenopauseTitle;
+      document.getElementById('pillar-menopause-desc').textContent = t.pillarMenopauseDesc;
+
+      document.getElementById('drive-sync-title').textContent = t.driveSyncTitle;
+      document.getElementById('drive-sync-desc').textContent = t.driveSyncDesc;
+      document.getElementById('drive-last-sync-badge').textContent = state.driveSync.lastSyncAt
+        ? `${t.driveLastSyncPrefix} ${state.driveSync.lastAction || ''} · ${state.driveSync.lastSyncAt}`
+        : `${t.driveLastSyncPrefix} ${t.driveNeverSynced}`;
+      document.getElementById('drive-upload-box-title').textContent = t.driveUploadTitle;
+      document.getElementById('drive-upload-box-desc').textContent = t.driveUploadDesc;
+      document.getElementById('btn-drive-upload-json').textContent = t.btnDriveUpload;
+      document.getElementById('drive-load-box-title').textContent = t.driveLoadTitle;
+      document.getElementById('drive-load-box-desc').textContent = t.driveLoadDesc;
+      document.getElementById('btn-drive-load-json').textContent = t.btnDriveLoad;
+      document.getElementById('label-drive-file-name').textContent = t.driveFileNameLabel;
+      document.getElementById('drive-file-name-input').value = state.driveSync.fileName;
+      document.getElementById('label-drive-webhook').textContent = t.driveWebhookLabel;
+      document.getElementById('drive-webhook-input').value = state.driveSync.webhookUrl;
+      document.getElementById('drive-webhook-help').textContent = t.driveWebhookHelp;
+      document.getElementById('local-json-title').textContent = t.localJsonTitle;
+      document.getElementById('local-json-desc').textContent = t.localJsonDesc;
+      document.getElementById('btn-export-json').textContent = t.btnExportJson;
+      document.getElementById('btn-import-json-label').textContent = t.btnImportJson;
+
+      let confirmBox = document.getElementById('drive-load-confirm-box');
+      if (!confirmBox) {
+        confirmBox = document.createElement('div');
+        confirmBox.id = 'drive-load-confirm-box';
+        document.getElementById('drive-sync-title').parentElement.parentElement.appendChild(confirmBox);
+      }
+
+      if (state.pendingDriveLoadPayload) {
+        confirmBox.className = 'rounded-2xl border-2 border-amberwarm-700 bg-amberwarm-50 p-4 space-y-3';
+        confirmBox.innerHTML = `
+          <p class="text-xs sm:text-sm font-bold text-amberwarm-800">${t.confirmLoadOverwriteMsg}</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onclick="confirmPendingDriveLoad()"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amberwarm-700 hover:bg-amberwarm-800 text-white transition"
+            >${t.confirmLoadButton}</button>
+            <button
+              type="button"
+              onclick="cancelPendingDriveLoad()"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white hover:bg-cream-100 text-slate-800 border border-stone-300 transition"
+            >${t.cancelConfirmButton}</button>
+          </div>
+        `;
+      } else {
+        confirmBox.className = 'hidden';
+        confirmBox.innerHTML = '';
+      }
+
+      document.getElementById('pdf-section-title').textContent = t.pdfSectionTitle;
+      document.getElementById('pdf-section-desc').textContent = t.pdfSectionDesc;
+      document.getElementById('btn-pdf-portrait').textContent = t.pdfPortraitBtn;
+      document.getElementById('btn-pdf-landscape').textContent = t.pdfLandscapeBtn;
+      document.getElementById('btn-print-pdf').textContent = t.printPdfBtn;
+
+      const pBtn = document.getElementById('btn-pdf-portrait');
+      const lBtn = document.getElementById('btn-pdf-landscape');
+      pBtn.className = state.pdfOrientation === 'portrait'
+        ? 'px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-forest-600 text-white border-forest-700'
+        : 'px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-cream-50 text-slate-800 border-stone-300';
+      lBtn.className = state.pdfOrientation === 'landscape'
+        ? 'px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-forest-600 text-white border-forest-700'
+        : 'px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-cream-50 text-slate-800 border-stone-300';
+
+      const intensityLabels = { low: t.low, medium: t.medium, high: t.high };
+      const sheet = document.getElementById('pdf-printable-sheet');
+      sheet.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${state.weekTitle}</h3>
+            <p class="text-xs font-semibold text-forest-800">${t.fixedBaselineChip} (${state.pdfOrientation === 'landscape' ? 'A4 Landscape' : 'A4 Portrait'})</p>
+          </div>
+          <span class="text-xs font-bold text-slate-600">${state.lang.toUpperCase()}</span>
+        </div>
+        <div class="grid grid-cols-1 ${state.pdfOrientation === 'landscape' ? 'md:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-2'} gap-3">
+          ${DAYS.map(d => {
+            const dObj = state.week[d];
+            const spObj = dObj.sport;
+            const intVal = getEffectiveSportIntensity(spObj);
+            return `
+              <div class="rounded-xl border border-stone-200 bg-white p-3 space-y-1.5">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-extrabold text-slate-900">${t.days[d]}</span>
+                  ${spObj.enabled ? `<span class="text-[11px] font-bold text-terracotta-800">⚡ ${spObj.timeOfDay === 'morning' ? t.morningLabel : t.afternoonLabel} · ${intensityLabels[intVal]}</span>` : ''}
+                </div>
+                ${MEAL_SLOTS.map(slot => {
+                  const rec = state.recipes.find(r => r.id === dObj.meals[slot]);
+                  const rName = rec ? (rec.name[state.lang] || rec.name.es) : '';
+                  return `<p class="text-xs text-slate-700"><strong class="text-slate-900">${t.mealsShort[slot]}:</strong> ${rName}</p>`;
+                }).join('')}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      document.getElementById('favorites-heading').textContent = t.favoritesHeading;
+      const favList = document.getElementById('favorites-list');
+      if (!state.favorites.length) {
+        favList.innerHTML = `<p class="text-xs sm:text-sm text-slate-600">${t.noFavoritesMsg}</p>`;
+      } else {
+        favList.innerHTML = state.favorites.map(fav => `
+          <div class="rounded-2xl border border-stone-200 bg-cream-50/70 p-4 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">${fav.title}</h3>
+              <p class="text-xs text-slate-500 mt-0.5">${fav.savedAt}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                onclick="loadFavoriteWeek('${fav.id}')"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold bg-forest-600 hover:bg-forest-700 text-white transition"
+              >${t.loadFavBtn}</button>
+              <button
+                type="button"
+                onclick="deleteFavoriteWeek('${fav.id}')"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-200 hover:bg-stone-300 text-slate-800 transition"
+              >${t.deleteFavBtn}</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // Safe Service Worker registration for GitHub Pages (HTTP/HTTPS)
+    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        const swCode = `
+          self.addEventListener('install', (e) => { self.skipWaiting(); });
+          self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
+          self.addEventListener('fetch', (e) => {
+            if (e.request.method !== 'GET') return;
+            e.respondWith(
+              fetch(e.request).catch(() => caches.match(e.request))
+            );
+          });
+        `;
+        try {
+          const blob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(blob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        } catch (err) {
+          // Ignore blob SW restrictions in preview frames
+        }
+      });
+    }
+
+    // Initial render
+    document.body.classList.toggle('pdf-landscape', state.pdfOrientation === 'landscape');
+    renderAll();
+  </script>
+</body>
+</html>
